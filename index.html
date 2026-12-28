@@ -1,40 +1,15 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>E-Shop | Electronics, clothing and home goods</title>
-  <meta name="description" content="Browse electronics, fashion, home, sport and beauty products in the E-Shop demonstration store.">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%231f5c45'/><path d='M9 12h14l-1 13H10z M13 12v-2a3 3 0 0 1 6 0v2' fill='none' stroke='white' stroke-width='2'/></svg>">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap">
-  <link rel="stylesheet" href="styles.css">
+  <meta name="description" content="Electronics, fashion, home, sport and beauty, delivered to your door and paid for in cash when it arrives.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <script>try{if(localStorage.getItem('eshop_theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
 </head>
-<body data-page="index">
-<main id="main">
-<section class="wrap hero">
-  <div class="pitch">
-    <h1>Well-made things for the desk, the door and the day.</h1>
-    <p>Twenty products across five departments, with honest prices, a proper bag and order tracking.</p>
-    <div class="actions"><a class="btn" href="products.html">Shop all products</a><a class="btn ghost" href="product.html?id=10">The chronograph, $89.99</a></div>
-    <ul class="facts"><li>Free standard delivery over $50</li><li>30-day returns</li><li>Demonstration store, no payment taken</li></ul>
-  </div>
-  <div class="stage" id="stage"><img src="https://images.unsplash.com/photo-1524592094714-0f0654e20314?w=900&q=80" alt="Chronograph wrist watch"></div>
-</section>
-<section class="wrap sec" id="categories"><div class="head"><h2>Departments</h2><a href="products.html">View all</a></div><div class="cats" id="cats"></div></section>
-<section class="wrap sec"><div class="head"><h2>Most bought</h2><a href="products.html?sort=popular">See the full list</a></div><div class="pills" id="pills"></div><div id="featured"></div></section>
-<section class="band"><div class="wrap two">
-  <div><h2>Delivery</h2><p>Standard delivery takes 5 to 7 business days and is free on orders over $50. Express and next-day options are offered at checkout.</p></div>
-  <div><h2>Returns</h2><p>Unused items in their packaging can go back within 30 days.</p></div>
-</div></section>
-<section class="wrap sec"><div class="head"><h2>New in</h2><a href="products.html?sort=newest">See all new</a></div><div id="new"></div></section>
-<section class="wrap sec two about" id="about-us">
-  <div><h2>About E-Shop</h2><p>E-Shop is a front-end store built to show a complete shopping journey: search and filters, product pages, comparison, wishlist, bag, coupons, checkout and order tracking. Everything runs in your browser.</p>
-  <form id="news" class="inline"><input type="email" name="email" placeholder="you@example.com" aria-label="Email for new arrivals" required><button class="btn">Tell me about new arrivals</button></form><p id="news-msg" class="msg"></p></div>
-  <img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=900&q=80" alt="Clothing and accessories displayed in a shop" loading="lazy">
-</section>
-</main>
-<script src="app.js"></script>
-<script src="pages.js"></script>
+<body>
+  <div id="root"></div>
+  <script type="module" src="/src/main.jsx"></script>
 </body>
 </html>
