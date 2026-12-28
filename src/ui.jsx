@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import { api, CATEGORIES, money } from "./api.js";
 import { useStore } from "./store.jsx";
@@ -13,6 +14,7 @@ const PATHS = {
   menu: "M4 7h16M4 12h16M4 17h16",
   close: "M6 6l12 12M18 6 6 18",
   bell: "M6 16V11a6 6 0 0 1 12 0v5l2 2H4l2-2Z M10 21h4",
+  eye: "M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z",
   arrow: "M5 12h14 M13 6l6 6-6 6",
   cube: "M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3Z M4 7.5l8 4.5 8-4.5 M12 12v9",
 };
@@ -34,8 +36,32 @@ export const Price = ({ product, big }) => (
   </div>
 );
 
+function QuickView({ product: p, onClose }) {
+  const { add } = useStore();
+  const ref = useRef(null);
+  useEffect(() => { ref.current.showModal(); }, []);
+  return createPortal(
+    <dialog ref={ref} className="peek" aria-label={p.name} onClose={onClose} onClick={(e) => e.target === ref.current && onClose()}>
+      <div className="peek-in">
+        <button className="icon-btn x" onClick={onClose} aria-label="Close"><Icon name="close" /></button>
+        <img src={p.image} alt={p.name} />
+        <div>
+          <p className="kicker">{CATEGORIES[p.category]}</p><h2>{p.name}</h2>
+          <Rating product={p} />
+          <p>{p.description}</p>
+          <Price product={p} />
+          <div className="actions">
+            <button className="btn" disabled={p.stock < 1} onClick={() => add(p.id)}>{p.stock < 1 ? "Out of stock" : "Add to bag"}</button>
+            <Link className="btn ghost" to={`/product/${p.id}`} onClick={onClose}>Full details</Link>
+          </div>
+        </div>
+      </div>
+    </dialog>, document.body);
+}
+
 export function ProductCard({ product: p, index = 0 }) {
   const { add, wishlist, toggleWish, compare, toggleCompare } = useStore();
+  const [peek, setPeek] = useState(false);
   const off = p.original ? Math.round((1 - p.price / p.original) * 100) : 0;
   return (
     <article className="card reveal" style={{ "--i": index % 4 }}>
@@ -43,6 +69,7 @@ export function ProductCard({ product: p, index = 0 }) {
         <Link to={`/product/${p.id}`} tabIndex={-1} aria-hidden="true"><img src={p.image} alt="" loading="lazy" width="800" height="650" /></Link>
         {off ? <span className="tag sale">-{off}%</span> : p.badge && <span className="tag">{p.badge}</span>}
         <button className="icon-btn save" aria-pressed={wishlist.includes(p.id)} aria-label={`Save ${p.name}`} onClick={() => toggleWish(p.id)}><Icon name="heart" /></button>
+        <button className="icon-btn save eye" aria-label={`Quick view ${p.name}`} title="Quick view" onClick={() => setPeek(true)}><Icon name="eye" /></button>
         <button className="quick" disabled={p.stock < 1} onClick={() => add(p.id)}>{p.stock < 1 ? "Out of stock" : "Add to bag"}</button>
       </div>
       <p className="kicker">{CATEGORIES[p.category]}</p>
@@ -53,6 +80,7 @@ export function ProductCard({ product: p, index = 0 }) {
         <Price product={p} />
         <label className="cmp"><input type="checkbox" checked={compare.includes(p.id)} onChange={() => toggleCompare(p.id)} /> Compare</label>
       </div>
+      {peek && <QuickView product={p} onClose={() => setPeek(false)} />}
     </article>
   );
 }

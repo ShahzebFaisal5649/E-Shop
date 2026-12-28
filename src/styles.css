@@ -167,6 +167,15 @@ blockquote { margin: 10px 0 0; padding-left: 14px; border-left: 3px solid var(--
 .tag { position: absolute; top: 10px; left: 10px; padding: 2px 9px; border-radius: 6px; background: var(--surface); font-size: .76rem; font-weight: 700; }
 .tag.sale { background: var(--accent); color: var(--accent-ink); }
 .save { position: absolute; top: 8px; right: 8px; background: var(--surface); }
+.save.eye { top: 54px; }
+.peek { padding: 0; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); color: var(--ink); width: min(760px, 100% - 24px); box-shadow: 0 24px 70px rgb(0 0 0 / .28); }
+.peek::backdrop { background: rgb(10 11 12 / .55); }
+.peek[open] { animation: rise .25s var(--out); }
+.peek-in { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 22px; padding: 22px; }
+.peek-in > img { width: 100%; height: 100%; max-height: 340px; object-fit: cover; border-radius: var(--r); }
+.peek .x { position: absolute; top: 10px; right: 10px; background: var(--surface); border: 1px solid var(--line); }
+.peek .price { font-size: 1.5rem; }
+.peek .actions { margin-top: 16px; }
 .quick { position: absolute; left: 10px; right: 10px; bottom: 10px; padding: 10px; border: 0; border-radius: 99px; background: var(--ink); color: var(--bg); font-weight: 600; transition: transform .3s var(--out), opacity .3s; }
 @media (hover: hover) and (min-width: 761px) {
   .quick { opacity: 0; transform: translateY(12px); }
