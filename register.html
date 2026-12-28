@@ -1,154 +1,26 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Register | E-Shop</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%231D4ED8'/><path d='M10 13h12l-1.5 9H11.5L10 13z' fill='none' stroke='white' stroke-width='1.5'/><path d='M13 13v-2a3 3 0 016 0v2' fill='none' stroke='white' stroke-width='1.5'/></svg>">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create account | E-Shop</title>
+  <meta name="description" content="Create an E-Shop demo account.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%231f5c45'/><path d='M9 12h14l-1 13H10z M13 12v-2a3 3 0 0 1 6 0v2' fill='none' stroke='white' stroke-width='2'/></svg>">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="premium.css">
 </head>
-<body>
-
-<nav class="navbar navbar-expand-lg">
-  <div class="container">
-    <a class="navbar-brand" href="index.html"><span class="brand-e">E-</span><span class="brand-shop">SHOP</span></a>
-    <div class="ms-auto"><a href="cart.html" class="nav-icon-btn"><i class="fas fa-shopping-bag"></i><span class="nav-badge" id="cart-badge" style="display:none;">0</span></a></div>
-  </div>
-</nav>
-
-<div class="auth-page">
-  <div class="auth-card" style="max-width:480px;">
-    <div class="text-center mb-4">
-      <div style="width:60px;height:60px;border-radius:16px;background:var(--primary-light);border:1px solid #BFDBFE;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;font-size:1.4rem;color:var(--primary);"><i class="fas fa-user-circle"></i></div>
-      <h2 class="auth-title">Create an account</h2>
-      <p class="auth-subtitle">Join E-Shop and start shopping today</p>
-    </div>
-
-    <div id="alert-box" style="display:none;" class="mb-3"></div>
-
-    <form id="register-form" novalidate>
-      <div class="mb-3">
-        <label class="form-label">Username</label>
-        <div class="input-icon-wrap">
-          <i class="input-icon fas fa-user"></i>
-          <input type="text" id="username" class="form-control" placeholder="johndoe" required minlength="3">
-        </div>
-      </div>
-
-      <div class="mb-3">
-        <label class="form-label">Email Address</label>
-        <div class="input-icon-wrap">
-          <i class="input-icon fas fa-envelope"></i>
-          <input type="email" id="email" class="form-control" placeholder="you@example.com" required>
-        </div>
-      </div>
-
-      <div class="mb-3">
-        <label class="form-label">Password</label>
-        <div class="input-icon-wrap">
-          <i class="input-icon fas fa-lock"></i>
-          <input type="password" id="password" class="form-control" placeholder="Minimum 8 characters" required minlength="8" oninput="checkStrength(this.value)">
-          <button type="button" class="toggle-password" onclick="togglePwd('password','eye1')"><i id="eye1" class="far fa-eye"></i></button>
-        </div>
-        <div class="strength-bar mt-2"><div class="strength-fill" id="strength-fill"></div></div>
-        <div id="strength-text" style="font-size:.75rem;margin-top:4px;color:var(--text-faint);"></div>
-      </div>
-
-      <div class="mb-4">
-        <label class="form-label">Confirm Password</label>
-        <div class="input-icon-wrap">
-          <i class="input-icon fas fa-lock"></i>
-          <input type="password" id="confirm-password" class="form-control" placeholder="Re-enter password" required>
-          <button type="button" class="toggle-password" onclick="togglePwd('confirm-password','eye2')"><i id="eye2" class="far fa-eye"></i></button>
-        </div>
-      </div>
-
-      <div class="form-check mb-4">
-        <input class="form-check-input" type="checkbox" id="terms" required>
-        <label class="form-check-label" for="terms" style="font-size:.83rem;color:var(--text-muted);">
-          I agree to the <a href="#" style="color:var(--primary);">Terms of Service</a> and <a href="#" style="color:var(--primary);">Privacy Policy</a>
-        </label>
-      </div>
-
-      <button type="submit" class="btn btn-primary w-100" style="padding:13px;font-size:.95rem;">
-        <i class="fas fa-user-plus me-2"></i>Create Account
-      </button>
-    </form>
-
-    <p class="text-center mt-4" style="font-size:.85rem;color:var(--text-muted);">
-      Already have an account? <a href="login.html" style="color:var(--primary);font-weight:600;">Sign in</a>
-    </p>
-  </div>
-</div>
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<body data-page="register">
+<main id="main">
+<section class="wrap auth"><h1>Create an account</h1><p>Do not reuse a password you use elsewhere.</p>
+<form id="register" class="fields" novalidate><label class="field ">Username<input name="username" autocomplete="username"></label><label class="field ">Email<input name="email" type="email" autocomplete="email"></label><label class="field">Password<span class="pw"><input type="password" name="password" autocomplete="new-password"><button type="button" class="link" data-show>Show</button></span></label>
+<div class="meter"><meter id="strength" min="0" max="4" low="2" high="3" optimum="4" value="0"></meter><small id="strength-label"></small></div>
+<label class="field">Confirm password<span class="pw"><input type="password" name="confirm" autocomplete="new-password"><button type="button" class="link" data-show>Show</button></span></label>
+<label class="check"><input type="checkbox" name="terms"> I agree to the <a href="contact.html#privacy">terms and privacy notes</a></label>
+<button class="btn wide">Create account</button><p id="auth-msg" class="msg" role="alert"></p></form>
+<p>Already registered? <a href="login.html">Sign in</a></p></section>
+</main>
 <script src="app.js"></script>
-<script src="shop-plus.js"></script>
-<script>
-function togglePwd(inputId, iconId) {
-  const input = document.getElementById(inputId);
-  const icon  = document.getElementById(iconId);
-  input.type  = input.type === 'password' ? 'text' : 'password';
-  icon.className = input.type === 'password' ? 'far fa-eye' : 'far fa-eye-slash';
-}
-
-function checkStrength(pw) {
-  const fill = document.getElementById('strength-fill');
-  const text = document.getElementById('strength-text');
-  let score = 0;
-  if (pw.length >= 8)    score++;
-  if (/[A-Z]/.test(pw)) score++;
-  if (/[0-9]/.test(pw)) score++;
-  if (/[\W_]/.test(pw)) score++;
-  const levels = [
-    { pct:'0%',   color:'',           label:'' },
-    { pct:'25%',  color:'#ef4444',    label:'Weak' },
-    { pct:'50%',  color:'#f59e0b',    label:'Fair' },
-    { pct:'75%',  color:'#6366f1',    label:'Good' },
-    { pct:'100%', color:'#10b981',    label:'Strong ✓' },
-  ];
-  const level = levels[score];
-  fill.style.width = level.pct;
-  fill.style.background = level.color;
-  text.textContent = level.label;
-  text.style.color = level.color;
-}
-
-function showAlert(msg, type = 'danger') {
-  const box = document.getElementById('alert-box');
-  box.className = `alert alert-${type} mb-3`;
-  box.innerHTML = `<i class="fas fa-${type==='success'?'check-circle':'exclamation-circle'} me-2"></i>${msg}`;
-  box.style.display = 'block';
-}
-
-document.getElementById('register-form').addEventListener('submit', async e => {
-  e.preventDefault();
-  const username = document.getElementById('username').value.trim();
-  const email    = document.getElementById('email').value.trim();
-  const password = document.getElementById('password').value;
-  const confirm  = document.getElementById('confirm-password').value;
-  const terms    = document.getElementById('terms').checked;
-
-  if (!username || !email || !password || !confirm) { showAlert('Please fill in all fields.'); return; }
-  if (username.length < 3) { showAlert('Username must be at least 3 characters.'); return; }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showAlert('Please enter a valid email address.'); return; }
-  if (password.length < 8) { showAlert('Password must be at least 8 characters.'); return; }
-  if (password !== confirm) { showAlert('Passwords do not match.'); return; }
-  if (!terms) { showAlert('Please accept the Terms of Service.'); return; }
-
-  const result = await Auth.register(username, email, password);
-  if (result.ok) {
-    showAlert('Account created successfully! Redirecting to login…', 'success');
-    setTimeout(() => window.location.href = 'login.html', 1600);
-  } else {
-    showAlert(result.msg);
-  }
-});
-
-if (Auth.isLoggedIn()) window.location.href = 'products.html';
-</script>
+<script src="pages.js"></script>
 </body>
 </html>

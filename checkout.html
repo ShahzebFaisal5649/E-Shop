@@ -1,407 +1,56 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Checkout | E-Shop</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%231D4ED8'/><path d='M10 13h12l-1.5 9H11.5L10 13z' fill='none' stroke='white' stroke-width='1.5'/><path d='M13 13v-2a3 3 0 016 0v2' fill='none' stroke='white' stroke-width='1.5'/></svg>">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  <meta name="description" content="Demonstration checkout. No payment is taken.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%231f5c45'/><path d='M9 12h14l-1 13H10z M13 12v-2a3 3 0 0 1 6 0v2' fill='none' stroke='white' stroke-width='2'/></svg>">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="premium.css">
 </head>
-<body>
-
-<nav class="navbar navbar-expand-lg">
-  <div class="container">
-    <a class="navbar-brand" href="index.html"><span class="brand-e">E-</span><span class="brand-shop">SHOP</span></a>
-    <div class="d-flex align-items-center gap-2 ms-auto">
-      <i class="fas fa-lock" style="color:var(--success);font-size:.85rem;"></i>
-      <span style="font-size:.82rem;color:var(--text-muted);">Secure Checkout</span>
+<body data-page="checkout">
+<main id="main">
+<div class="wrap title"><h1>Checkout</h1></div>
+<section class="wrap sec" id="co"><div class="split">
+  <form id="order-form" novalidate>
+    <ol class="steps"><li>Shipping</li><li>Payment</li><li>Review</li></ol>
+    <p id="co-msg" class="msg" role="alert"></p>
+    <div data-step="1" class="fields">
+      <label class="field half">First name *<input name="first" required autocomplete="given-name"></label><label class="field half">Last name *<input name="last" required autocomplete="family-name"></label>
+      <label class="field ">Email *<input name="email" type="email" required autocomplete="email"></label><label class="field ">Phone<input name="phone" type="tel" autocomplete="tel"></label>
+      <label class="field ">Address *<input name="address" required autocomplete="street-address"></label>
+      <label class="field third">City *<input name="city" required autocomplete="address-level2"></label><label class="field third">State<input name="state" autocomplete="address-level1"></label><label class="field third">Postal code *<input name="zip" required autocomplete="postal-code"></label>
+      <label class="field">Country *<select name="country" required><option value="us">United States</option><option value="uk">United Kingdom</option><option value="ca">Canada</option><option value="au">Australia</option><option value="pk">Pakistan</option><option value="other">Other</option></select></label>
+      <fieldset class="options"><legend>Delivery</legend>
+        <label><input type="radio" name="shipping" value="standard" checked><span>Standard<small>5 to 7 business days</small></span><b id="std-cost"></b></label>
+        <label><input type="radio" name="shipping" value="express"><span>Express<small>2 to 3 business days</small></span><b>$9.99</b></label>
+        <label><input type="radio" name="shipping" value="overnight"><span>Next day<small>Next business day</small></span><b>$19.99</b></label>
+      </fieldset>
+      <button type="button" class="btn wide" data-next>Continue to payment</button>
     </div>
-  </div>
-</nav>
-
-<div class="page-header">
-  <div class="container">
-    <h1 class="section-title mt-2">Secure Checkout</h1>
-    <!-- Steps -->
-    <div class="d-flex justify-content-center gap-4 mt-3">
-      <div class="checkout-step active" id="step-1-ind">
-        <div class="step-number">1</div>
-        <span style="font-size:.82rem;color:var(--text-muted);">Shipping</span>
+    <div data-step="2" class="fields" hidden>
+      <p class="hint">Demonstration only. Do not enter a real card. <button type="button" class="link" id="test-card">Fill a test card</button></p>
+      <div class="actions"><button type="button" class="pill" data-pay="card" aria-pressed="true">Card</button><button type="button" class="pill" data-pay="paypal" aria-pressed="false">PayPal</button><button type="button" class="pill" data-pay="cod" aria-pressed="false">Cash on delivery</button></div>
+      <div data-panel="card" class="fields">
+        <label class="field ">Card number<input name="card" inputmode="numeric" placeholder="4242 4242 4242 4242" autocomplete="off"></label>
+        <label class="field ">Name on card<input name="holder" autocomplete="off"></label>
+        <label class="field half">Expiry (MM/YY)<input name="expiry" inputmode="numeric" autocomplete="off"></label><label class="field half">Security code<input name="cvv" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></label>
       </div>
-      <div style="display:flex;align-items:center;color:var(--border);">—</div>
-      <div class="checkout-step" id="step-2-ind">
-        <div class="step-number">2</div>
-        <span style="font-size:.82rem;color:var(--text-muted);">Payment</span>
-      </div>
-      <div style="display:flex;align-items:center;color:var(--border);">—</div>
-      <div class="checkout-step" id="step-3-ind">
-        <div class="step-number">3</div>
-        <span style="font-size:.82rem;color:var(--text-muted);">Review</span>
-      </div>
+      <p data-panel="paypal" hidden>A live shop would hand you to PayPal here. This demo skips that step.</p>
+      <p data-panel="cod" hidden>Pay the courier in cash when the order arrives.</p>
+      <div class="actions"><button type="button" class="btn ghost" data-back>Back</button><button type="button" class="btn grow" data-next>Review order</button></div>
     </div>
-  </div>
-</div>
-
-<section class="section">
-  <div class="container">
-    <!-- Empty cart redirect -->
-    <div id="empty-notice" style="display:none;" class="text-center py-5">
-      <i class="fas fa-shopping-bag" style="font-size:3rem;color:var(--text-faint);margin-bottom:1rem;display:block;"></i>
-      <h5>Your cart is empty</h5>
-      <a href="products.html" class="btn btn-primary mt-3">Browse Products</a>
+    <div data-step="3" class="fields" hidden>
+      <div id="review-box" class="panel"></div>
+      <div class="actions"><button type="button" class="btn ghost" data-back>Back</button><button class="btn grow">Place order</button></div>
     </div>
-
-    <div id="checkout-form">
-      <div class="row g-4">
-        <div class="col-lg-7">
-
-          <!-- Step 1: Shipping -->
-          <div id="step-1" class="checkout-step-content">
-            <div class="card p-4 mb-4">
-              <h6 style="font-weight:700;margin-bottom:1.2rem;"><i class="fas fa-map-marker-alt me-2" style="color:var(--primary);"></i>Shipping Information</h6>
-              <div class="row g-3">
-                <div class="col-6">
-                  <label class="form-label">First Name *</label>
-                  <input type="text" id="first-name" class="form-control" placeholder="John" required>
-                </div>
-                <div class="col-6">
-                  <label class="form-label">Last Name *</label>
-                  <input type="text" id="last-name" class="form-control" placeholder="Doe" required>
-                </div>
-                <div class="col-12">
-                  <label class="form-label">Email *</label>
-                  <input type="email" id="shipping-email" class="form-control" placeholder="john@example.com" required>
-                </div>
-                <div class="col-12">
-                  <label class="form-label">Phone</label>
-                  <input type="tel" id="phone" class="form-control" placeholder="+1 (555) 000-0000">
-                </div>
-                <div class="col-12">
-                  <label class="form-label">Address *</label>
-                  <input type="text" id="address" class="form-control" placeholder="123 Main Street" required>
-                </div>
-                <div class="col-md-4">
-                  <label class="form-label">City *</label>
-                  <input type="text" id="city" class="form-control" placeholder="New York" required>
-                </div>
-                <div class="col-md-4">
-                  <label class="form-label">State</label>
-                  <input type="text" id="state" class="form-control" placeholder="NY">
-                </div>
-                <div class="col-md-4">
-                  <label class="form-label">ZIP Code *</label>
-                  <input type="text" id="zip" class="form-control" placeholder="10001" required>
-                </div>
-                <div class="col-12">
-                  <label class="form-label">Country *</label>
-                  <select id="country" class="form-select" required>
-                    <option value="">Select country</option>
-                    <option value="us" selected>United States</option>
-                    <option value="uk">United Kingdom</option>
-                    <option value="ca">Canada</option>
-                    <option value="au">Australia</option>
-                    <option value="pk">Pakistan</option>
-                    <option value="other">Other</option>
-                  </select>
-                </div>
-              </div>
-
-              <!-- Shipping Method -->
-              <h6 style="font-weight:700;margin:1.5rem 0 1rem;"><i class="fas fa-shipping-fast me-2" style="color:var(--primary);"></i>Shipping Method</h6>
-              <div class="d-flex flex-column gap-2">
-                <label class="d-flex align-items-center justify-content-between p-3 rounded-xl" style="background:var(--bg-section);border:1px solid var(--border);cursor:pointer;">
-                  <div class="d-flex align-items-center gap-3">
-                    <input type="radio" name="shipping" value="free" checked class="form-check-input mt-0">
-                    <div>
-                      <div style="font-size:.88rem;font-weight:600;">Standard Delivery</div>
-                      <div style="font-size:.76rem;color:var(--text-muted);">5-7 business days</div>
-                    </div>
-                  </div>
-                  <span style="font-size:.88rem;font-weight:700;color:var(--success);">Free</span>
-                </label>
-                <label class="d-flex align-items-center justify-content-between p-3 rounded-xl" style="background:var(--bg-section);border:1px solid var(--border);cursor:pointer;">
-                  <div class="d-flex align-items-center gap-3">
-                    <input type="radio" name="shipping" value="express" class="form-check-input mt-0">
-                    <div>
-                      <div style="font-size:.88rem;font-weight:600;">Express Delivery</div>
-                      <div style="font-size:.76rem;color:var(--text-muted);">2-3 business days</div>
-                    </div>
-                  </div>
-                  <span style="font-size:.88rem;font-weight:700;">$9.99</span>
-                </label>
-                <label class="d-flex align-items-center justify-content-between p-3 rounded-xl" style="background:var(--bg-section);border:1px solid var(--border);cursor:pointer;">
-                  <div class="d-flex align-items-center gap-3">
-                    <input type="radio" name="shipping" value="overnight" class="form-check-input mt-0">
-                    <div>
-                      <div style="font-size:.88rem;font-weight:600;">Overnight Delivery</div>
-                      <div style="font-size:.76rem;color:var(--text-muted);">Next business day</div>
-                    </div>
-                  </div>
-                  <span style="font-size:.88rem;font-weight:700;">$19.99</span>
-                </label>
-              </div>
-              <button class="btn btn-primary w-100 mt-4" onclick="goToStep(2)">Continue to Payment <i class="fas fa-arrow-right ms-2"></i></button>
-            </div>
-          </div>
-
-          <!-- Step 2: Payment -->
-          <div id="step-2" class="checkout-step-content" style="display:none;">
-            <div class="card p-4 mb-4">
-              <h6 style="font-weight:700;margin-bottom:1.2rem;"><i class="fas fa-credit-card me-2" style="color:var(--primary);"></i>Payment Information</h6>
-              <div class="d-flex gap-2 mb-3 flex-wrap">
-                <button class="btn btn-sm payment-tab active" data-tab="card" onclick="setPaymentTab('card',this)" style="background:var(--primary-light);border:1px solid var(--primary);color:var(--primary);border-radius:8px;font-size:.8rem;"><i class="fas fa-credit-card me-1"></i>Card</button>
-                <button class="btn btn-sm payment-tab" data-tab="paypal" onclick="setPaymentTab('paypal',this)" style="background:var(--bg-section);border:1px solid var(--border);color:var(--text-muted);border-radius:8px;font-size:.8rem;"><i class="fab fa-paypal me-1"></i>PayPal</button>
-                <button class="btn btn-sm payment-tab" data-tab="cod" onclick="setPaymentTab('cod',this)" style="background:var(--bg-section);border:1px solid var(--border);color:var(--text-muted);border-radius:8px;font-size:.8rem;"><i class="fas fa-money-bill me-1"></i>Cash on Delivery</button>
-              </div>
-
-              <div id="card-tab">
-                <div class="row g-3">
-                  <div class="col-12">
-                    <label class="form-label">Card Number *</label>
-                    <div class="input-icon-wrap">
-                      <i class="input-icon fas fa-credit-card"></i>
-                      <input type="text" id="card-number" class="form-control" placeholder="1234 5678 9012 3456" maxlength="19" oninput="formatCard(this)">
-                    </div>
-                  </div>
-                  <div class="col-12">
-                    <label class="form-label">Cardholder Name *</label>
-                    <input type="text" id="card-name" class="form-control" placeholder="John Doe">
-                  </div>
-                  <div class="col-6">
-                    <label class="form-label">Expiry Date *</label>
-                    <input type="text" id="expiry" class="form-control" placeholder="MM/YY" maxlength="5" oninput="formatExpiry(this)">
-                  </div>
-                  <div class="col-6">
-                    <label class="form-label">CVV *</label>
-                    <input type="password" id="cvv" class="form-control" placeholder="•••" maxlength="4">
-                  </div>
-                </div>
-              </div>
-
-              <div id="paypal-tab" style="display:none;text-align:center;padding:2rem 0;">
-                <i class="fab fa-paypal" style="font-size:3rem;color:#0070ba;margin-bottom:1rem;display:block;"></i>
-                <p style="color:var(--text-muted);font-size:.88rem;">You'll be redirected to PayPal to complete your payment securely.</p>
-              </div>
-
-              <div id="cod-tab" style="display:none;text-align:center;padding:2rem 0;">
-                <i class="fas fa-money-bill-wave" style="font-size:3rem;color:var(--success);margin-bottom:1rem;display:block;"></i>
-                <p style="color:var(--text-muted);font-size:.88rem;">Pay with cash when your order is delivered. No advance payment needed.</p>
-              </div>
-
-              <div class="d-flex gap-2 mt-4">
-                <button class="btn btn-outline-primary flex-fill" onclick="goToStep(1)"><i class="fas fa-arrow-left me-2"></i>Back</button>
-                <button class="btn btn-primary flex-fill" onclick="goToStep(3)">Review Order <i class="fas fa-arrow-right ms-2"></i></button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Step 3: Review -->
-          <div id="step-3" class="checkout-step-content" style="display:none;">
-            <div class="card p-4">
-              <h6 style="font-weight:700;margin-bottom:1.2rem;"><i class="fas fa-list-check me-2" style="color:var(--primary);"></i>Review Your Order</h6>
-              <div id="review-items" class="d-flex flex-column gap-2 mb-4"></div>
-              <div id="review-shipping" class="p-3 rounded-xl mb-4" style="background:var(--bg-section);border:1px solid var(--border);font-size:.85rem;"></div>
-              <div class="d-flex gap-2">
-                <button class="btn btn-outline-primary flex-fill" onclick="goToStep(2)"><i class="fas fa-arrow-left me-2"></i>Back</button>
-                <button class="btn btn-success flex-fill" onclick="placeOrder()" style="padding:13px;"><i class="fas fa-check me-2"></i>Place Order</button>
-              </div>
-            </div>
-          </div>
-
-        </div>
-
-        <!-- Order Summary Sidebar -->
-        <div class="col-lg-5">
-          <div class="cart-summary">
-            <h6 style="font-weight:700;margin-bottom:1.2rem;">Order Summary</h6>
-            <div id="summary-items" class="mb-3"></div>
-            <div class="summary-row"><span style="color:var(--text-muted);">Subtotal</span><span id="co-subtotal">$0.00</span></div>
-            <div class="summary-row"><span style="color:var(--text-muted);">Shipping</span><span id="co-shipping" style="color:var(--success);">Free</span></div>
-            <div class="summary-row"><span style="color:var(--text-muted);">Tax (8%)</span><span id="co-tax">$0.00</span></div>
-            <div class="summary-row"><span style="font-weight:700;">Total</span><span class="summary-total" id="co-total">$0.00</span></div>
-            <div class="mt-3 pt-3 d-flex flex-column gap-2" style="border-top:1px solid var(--border);">
-              <div class="d-flex align-items-center gap-2" style="font-size:.78rem;color:var(--text-muted);"><i class="fas fa-shield-alt" style="color:var(--success);"></i>Secure SSL checkout</div>
-              <div class="d-flex align-items-center gap-2" style="font-size:.78rem;color:var(--text-muted);"><i class="fas fa-undo" style="color:var(--primary);"></i>30-day return policy</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Order Success -->
-    <div id="order-success" style="display:none;" class="text-center py-5">
-      <div style="width:80px;height:80px;border-radius:50%;background:#F0FDF4;border:2px solid var(--success);display:flex;align-items:center;justify-content:center;margin:0 auto 1.5rem;font-size:2rem;color:var(--success);">
-        <i class="fas fa-check"></i>
-      </div>
-      <h3 style="font-weight:800;">Order Placed!</h3>
-      <p style="color:var(--text-muted);max-width:400px;margin:.5rem auto 0;">Thank you for your purchase! A confirmation email will be sent to you shortly.</p>
-      <div id="order-id-display" style="font-size:.9rem;color:var(--primary);margin-top:10px;"></div>
-      <div class="d-flex gap-3 justify-content-center mt-4">
-        <a href="products.html" class="btn btn-primary">Continue Shopping</a>
-        <a href="index.html" class="btn btn-outline-primary">Back to Home</a>
-      </div>
-    </div>
-  </div>
-</section>
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  </form>
+  <aside class="panel sticky"><h2>Your order</h2><div id="sum"></div></aside>
+</div></section>
+</main>
 <script src="app.js"></script>
-<script src="shop-plus.js"></script>
-<script>
-let currentStep = 1;
-const shippingCosts = { free: 0, express: 9.99, overnight: 19.99 };
-const couponOff = Number(localStorage.getItem('eshop_discount')) || 0;
-const payable = sum => sum * (1 - couponOff / 100);
-if (Cart.total() < 50) shippingCosts.free = 5.99;
-
-function goToStep(n) {
-  if (n === 2 && !validateStep1()) return;
-
-  // Update step indicators
-  [1,2,3].forEach(s => {
-    const ind = document.getElementById(`step-${s}-ind`);
-    ind.classList.remove('active','done');
-    if (s < n) ind.classList.add('done');
-    if (s === n) ind.classList.add('active');
-  });
-
-  // Show/hide steps
-  [1,2,3].forEach(s => {
-    document.getElementById(`step-${s}`).style.display = s === n ? 'block' : 'none';
-  });
-
-  currentStep = n;
-  if (n === 3) buildReview();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-}
-
-function validateStep1() {
-  const required = ['first-name','last-name','shipping-email','address','city','zip','country'];
-  for (const id of required) {
-    const el = document.getElementById(id);
-    if (!el.value.trim()) {
-      el.style.borderColor = 'var(--danger)';
-      el.focus();
-      Toast.show('Please fill in all required fields.', 'error');
-      setTimeout(() => el.style.borderColor = '', 2000);
-      return false;
-    }
-  }
-  return true;
-}
-
-function setPaymentTab(tab, btn) {
-  document.querySelectorAll('.payment-tab').forEach(b => {
-    b.style.background = 'var(--bg-section)';
-    b.style.borderColor = 'var(--border)';
-    b.style.color = 'var(--text-muted)';
-  });
-  btn.style.background = 'var(--primary-light)';
-  btn.style.borderColor = 'var(--primary)';
-  btn.style.color = 'var(--primary)';
-  ['card','paypal','cod'].forEach(t => {
-    document.getElementById(`${t}-tab`).style.display = t === tab ? 'block' : 'none';
-  });
-}
-
-function formatCard(input) {
-  let v = input.value.replace(/\D/g, '').substring(0,16);
-  input.value = v.replace(/(.{4})/g,'$1 ').trim();
-}
-function formatExpiry(input) {
-  let v = input.value.replace(/\D/g,'').substring(0,4);
-  if (v.length >= 2) v = v.substring(0,2) + '/' + v.substring(2);
-  input.value = v;
-}
-
-function buildReview() {
-  const cart = Cart.getAll();
-  const shippingMethod = document.querySelector('input[name="shipping"]:checked')?.value || 'free';
-  const shippingCost = shippingCosts[shippingMethod];
-  const subtotal = cart.reduce((s,i) => s + i.price * i.quantity, 0);
-  const tax = payable(subtotal) * 0.08;
-  const total = payable(subtotal) + tax + shippingCost;
-
-  document.getElementById('review-items').innerHTML = cart.map(item => `
-    <div class="d-flex align-items-center gap-3 p-2" style="background:var(--bg-section);border-radius:10px;">
-      <img src="${item.image}" style="width:48px;height:48px;border-radius:8px;object-fit:cover;" onerror="this.src='https://via.placeholder.com/48/1a1a2e/6366f1?text=?'">
-      <div style="flex:1;"><div style="font-size:.88rem;font-weight:600;">${item.name}</div><div style="font-size:.78rem;color:var(--text-muted);">Qty: ${item.quantity}</div></div>
-      <div style="font-size:.9rem;font-weight:700;color:var(--accent);">$${(item.price*item.quantity).toFixed(2)}</div>
-    </div>
-  `).join('');
-
-  document.getElementById('review-shipping').innerHTML = `
-    <div style="font-weight:600;margin-bottom:8px;color:var(--text);">Shipping to:</div>
-    <div style="color:var(--text-muted);">${ShopPlus.esc(document.getElementById('first-name').value)} ${ShopPlus.esc(document.getElementById('last-name').value)}</div>
-    <div style="color:var(--text-muted);">${ShopPlus.esc(document.getElementById('address').value)}, ${ShopPlus.esc(document.getElementById('city').value)} ${ShopPlus.esc(document.getElementById('zip').value)}</div>
-    <div style="color:var(--text-muted);">${ShopPlus.esc(document.getElementById('shipping-email').value)}</div>
-  `;
-}
-
-function placeOrder() {
-  const cart = Cart.getAll();
-  if (!cart.length) return;
-
-  const shippingMethod = document.querySelector('input[name="shipping"]:checked')?.value || 'free';
-  const shippingCost = shippingCosts[shippingMethod];
-  const subtotal = cart.reduce((s,i) => s + i.price * i.quantity, 0);
-  const tax = payable(subtotal) * 0.08;
-  const total = payable(subtotal) + tax + shippingCost;
-
-  const orderId = 'ORD-' + Date.now().toString().slice(-8);
-  const orders = JSON.parse(localStorage.getItem('eshop_orders')) || [];
-  orders.push({ id: orderId, date: new Date().toLocaleDateString(), items: cart, total, status: 'Processing', placedAt: Date.now() });
-  localStorage.removeItem('eshop_discount');
-  localStorage.setItem('eshop_orders', JSON.stringify(orders));
-
-  Cart.clear();
-
-  document.getElementById('checkout-form').style.display = 'none';
-  document.getElementById('order-success').style.display = 'block';
-  document.getElementById('order-id-display').textContent = `Order ID: ${orderId}`;
-
-  Toast.show('Order placed successfully!', 'success');
-}
-
-// Init
-(function init() {
-  const cart = Cart.getAll();
-  if (!cart.length) {
-    document.getElementById('empty-notice').style.display = 'block';
-    document.getElementById('checkout-form').style.display = 'none';
-    return;
-  }
-
-  const subtotal = cart.reduce((s,i) => s + i.price * i.quantity, 0);
-  const tax = payable(subtotal) * 0.08;
-  const total = payable(subtotal) + tax + shippingCosts.free;
-  if (shippingCosts.free) document.getElementById('co-shipping').textContent = '$' + shippingCosts.free.toFixed(2);
-  if (couponOff) document.getElementById('co-subtotal').closest('.summary-row').insertAdjacentHTML('afterend', '<div class="summary-row"><span style="color:var(--text-muted)">Coupon</span><span style="color:var(--success)">-' + couponOff + '%</span></div>');
-
-  document.getElementById('summary-items').innerHTML = cart.map(i => `
-    <div class="d-flex justify-content-between align-items-center mb-2">
-      <span style="font-size:.82rem;color:var(--text-muted);">${i.name} × ${i.quantity}</span>
-      <span style="font-size:.82rem;">$${(i.price*i.quantity).toFixed(2)}</span>
-    </div>
-  `).join('');
-
-  document.getElementById('co-subtotal').textContent = `$${subtotal.toFixed(2)}`;
-  document.getElementById('co-tax').textContent = `$${tax.toFixed(2)}`;
-  document.getElementById('co-total').textContent = `$${total.toFixed(2)}`;
-
-  // Update shipping cost when method changes
-  document.querySelectorAll('input[name="shipping"]').forEach(r => {
-    r.addEventListener('change', () => {
-      const cost = shippingCosts[r.value];
-      const newTotal = payable(subtotal) + tax + cost;
-      document.getElementById('co-shipping').textContent = cost === 0 ? 'Free' : `$${cost.toFixed(2)}`;
-      document.getElementById('co-total').textContent = `$${newTotal.toFixed(2)}`;
-    });
-  });
-})();
-</script>
+<script src="pages.js"></script>
 </body>
 </html>

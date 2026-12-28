@@ -1,133 +1,24 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Login | E-Shop</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%231D4ED8'/><path d='M10 13h12l-1.5 9H11.5L10 13z' fill='none' stroke='white' stroke-width='1.5'/><path d='M13 13v-2a3 3 0 016 0v2' fill='none' stroke='white' stroke-width='1.5'/></svg>">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in | E-Shop</title>
+  <meta name="description" content="Sign in to the E-Shop demo.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%231f5c45'/><path d='M9 12h14l-1 13H10z M13 12v-2a3 3 0 0 1 6 0v2' fill='none' stroke='white' stroke-width='2'/></svg>">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="premium.css">
 </head>
-<body>
-
-<nav class="navbar navbar-expand-lg">
-  <div class="container">
-    <a class="navbar-brand" href="index.html"><span class="brand-e">E-</span><span class="brand-shop">SHOP</span></a>
-    <div class="ms-auto d-flex gap-2">
-      <a href="cart.html" class="nav-icon-btn"><i class="fas fa-shopping-bag"></i><span class="nav-badge" id="cart-badge" style="display:none;">0</span></a>
-    </div>
-  </div>
-</nav>
-
-<div class="auth-page">
-  <div class="auth-card">
-    <!-- Logo -->
-    <div class="text-center mb-4">
-      <div style="width:60px;height:60px;border-radius:16px;background:var(--primary-light);border:1px solid #BFDBFE;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;font-size:1.4rem;color:var(--primary);"><i class="fas fa-shopping-bag"></i></div>
-      <h2 class="auth-title">Welcome back</h2>
-      <p class="auth-subtitle">Sign in to your E-Shop account</p>
-    </div>
-
-    <div id="alert-box" style="display:none;" class="mb-3"></div>
-
-    <form id="login-form" novalidate>
-      <div class="mb-3">
-        <label class="form-label">Email Address</label>
-        <div class="input-icon-wrap">
-          <i class="input-icon fas fa-envelope"></i>
-          <input type="email" id="email" class="form-control" placeholder="you@example.com" required autocomplete="email">
-        </div>
-      </div>
-
-      <div class="mb-3">
-        <div class="d-flex justify-content-between mb-1">
-          <label class="form-label mb-0">Password</label>
-          <a href="#" style="font-size:.78rem;color:var(--primary);">Forgot password?</a>
-        </div>
-        <div class="input-icon-wrap">
-          <i class="input-icon fas fa-lock"></i>
-          <input type="password" id="password" class="form-control" placeholder="••••••••" required autocomplete="current-password">
-          <button type="button" class="toggle-password" onclick="togglePwd('password','eye1')"><i id="eye1" class="far fa-eye"></i></button>
-        </div>
-      </div>
-
-      <div class="d-flex align-items-center justify-content-between mb-4">
-        <div class="form-check">
-          <input class="form-check-input" type="checkbox" id="remember">
-          <label class="form-check-label" for="remember" style="font-size:.84rem;color:var(--text-muted);">Remember me</label>
-        </div>
-      </div>
-
-      <button type="submit" class="btn btn-primary w-100" style="padding:13px;font-size:.95rem;">
-        <i class="fas fa-sign-in-alt me-2"></i>Sign In
-      </button>
-    </form>
-
-    <div class="divider"><span>or continue with</span></div>
-
-    <div class="d-flex gap-2">
-      <button class="btn w-100" onclick="demoLogin()" style="background:var(--bg-card-2);border:1px solid var(--border);color:var(--text-muted);border-radius:10px;font-size:.85rem;padding:11px;">
-        <i class="fas fa-user me-2"></i>Demo Account
-      </button>
-    </div>
-
-    <p class="text-center mt-4" style="font-size:.85rem;color:var(--text-muted);">
-      Don't have an account? <a href="register.html" style="color:var(--primary);font-weight:600;">Create one</a>
-    </p>
-  </div>
-</div>
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<body data-page="login">
+<main id="main">
+<section class="wrap auth"><h1>Sign in</h1><p>Accounts live in this browser only.</p>
+<form id="login" class="fields" novalidate><label class="field ">Email<input name="email" type="email" autocomplete="email"></label><label class="field">Password<span class="pw"><input type="password" name="password" autocomplete="current-password"><button type="button" class="link" data-show>Show</button></span></label>
+<label class="check"><input type="checkbox" name="remember"> Remember my email</label>
+<button class="btn wide">Sign in</button><button type="button" class="btn ghost wide" id="demo">Use a demo account</button><p id="auth-msg" class="msg" role="alert"></p></form>
+<p>Forgot your password? There is no email server in this demo, so create a new account. <a href="register.html">Create an account</a></p></section>
+</main>
 <script src="app.js"></script>
-<script src="shop-plus.js"></script>
-<script>
-function togglePwd(inputId, iconId) {
-  const input = document.getElementById(inputId);
-  const icon  = document.getElementById(iconId);
-  if (input.type === 'password') { input.type = 'text'; icon.className = 'far fa-eye-slash'; }
-  else { input.type = 'password'; icon.className = 'far fa-eye'; }
-}
-
-function showAlert(msg, type = 'danger') {
-  const box = document.getElementById('alert-box');
-  box.className = `alert alert-${type} mb-3`;
-  box.innerHTML = `<i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'} me-2"></i>${msg}`;
-  box.style.display = 'block';
-}
-
-document.getElementById('login-form').addEventListener('submit', async e => {
-  e.preventDefault();
-  const email    = document.getElementById('email').value.trim();
-  const password = document.getElementById('password').value;
-  const remember = document.getElementById('remember').checked;
-
-  if (!email || !password) { showAlert('Please fill in all fields.'); return; }
-
-  const result = await Auth.login(email, password);
-  if (result.ok) {
-    if (remember) localStorage.setItem('eshop_remember', email);
-    showAlert('Login successful! Redirecting…', 'success');
-    setTimeout(() => window.location.href = 'products.html', 1400);
-  } else {
-    showAlert(result.msg);
-  }
-});
-
-async function demoLogin() {
-  // Create and immediately log in a demo user
-  await Auth.register('DemoUser', 'demo@eshop.com', 'demo1234');
-  const r = await Auth.login('demo@eshop.com', 'demo1234');
-  if (r.ok) { showAlert('Logged in as Demo User!', 'success'); setTimeout(() => window.location.href = 'products.html', 1200); }
-}
-
-// Pre-fill remembered email
-const remembered = localStorage.getItem('eshop_remember');
-if (remembered) { document.getElementById('email').value = remembered; document.getElementById('remember').checked = true; }
-
-// Redirect if already logged in
-if (Auth.isLoggedIn()) window.location.href = 'products.html';
-</script>
+<script src="pages.js"></script>
 </body>
 </html>

@@ -1,263 +1,32 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Contact | E-Shop</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%231D4ED8'/><path d='M10 13h12l-1.5 9H11.5L10 13z' fill='none' stroke='white' stroke-width='1.5'/><path d='M13 13v-2a3 3 0 016 0v2' fill='none' stroke='white' stroke-width='1.5'/></svg>">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  <meta name="description" content="Send E-Shop a message and read common questions.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%231f5c45'/><path d='M9 12h14l-1 13H10z M13 12v-2a3 3 0 0 1 6 0v2' fill='none' stroke='white' stroke-width='2'/></svg>">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="premium.css">
 </head>
-<body>
-
-<nav class="navbar navbar-expand-lg">
-  <div class="container">
-    <a class="navbar-brand" href="index.html"><span class="brand-e">E-</span><span class="brand-shop">SHOP</span></a>
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu"><span class="navbar-toggler-icon"></span></button>
-    <div class="collapse navbar-collapse" id="navMenu">
-      <ul class="navbar-nav mx-auto gap-1">
-        <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
-        <li class="nav-item"><a class="nav-link" href="products.html">Products</a></li>
-        <li class="nav-item"><a class="nav-link" href="wishlist.html">Wishlist</a></li>
-        <li class="nav-item"><a class="nav-link active" href="contact.html">Contact</a></li>
-      </ul>
-      <div class="d-flex align-items-center gap-2">
-        <a href="wishlist.html" class="nav-icon-btn"><i class="far fa-heart"></i><span class="nav-badge" id="wishlist-badge" style="display:none;">0</span></a>
-        <a href="cart.html" class="nav-icon-btn"><i class="fas fa-shopping-bag"></i><span class="nav-badge" id="cart-badge" style="display:none;">0</span></a>
-        <a href="login.html" class="btn btn-outline-primary btn-sm nav-login" style="border-radius:8px;padding:7px 14px;font-size:.82rem;">Login</a>
-        <a href="register.html" class="btn btn-primary btn-sm nav-register" style="border-radius:8px;padding:7px 14px;font-size:.82rem;">Register</a>
-        <div class="dropdown nav-user" style="display:none;">
-          <button class="nav-icon-btn dropdown-toggle" data-bs-toggle="dropdown" style="width:auto;padding:0 12px;gap:6px;font-size:.82rem;"><i class="fas fa-user"></i><span class="nav-username"></span></button>
-          <ul class="dropdown-menu dropdown-menu-end nav-dropdown"><li><a class="dropdown-item" href="#" style="color:var(--text-muted);font-size:.85rem;" onclick="Auth.logout()"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li></ul>
-        </div>
-      </div>
-    </div>
-  </div>
-</nav>
-
-<!-- Page Header -->
-<div class="page-header">
-  <div class="container">
-    <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="index.html">Home</a></li><li class="breadcrumb-item active">Contact</li></ol></nav>
-    <h1 class="section-title mt-2">Get in Touch</h1>
-    <p class="section-subtitle mt-1">We're here to help. Reach out anytime.</p>
-  </div>
-</div>
-
-<section class="section">
-  <div class="container">
-    <div class="row g-5">
-
-      <!-- Contact Info -->
-      <div class="col-lg-4">
-        <h5 style="font-weight:700;margin-bottom:1.5rem;">Contact Information</h5>
-        <div class="d-flex flex-column gap-3">
-          <div class="contact-info-card">
-            <div class="contact-icon"><i class="fas fa-map-marker-alt"></i></div>
-            <div>
-              <div style="font-size:.85rem;font-weight:600;color:var(--text);margin-bottom:3px;">Address</div>
-              <div style="font-size:.82rem;color:var(--text-muted);">123 E-Shop Street, Tech City, TC 10001</div>
-            </div>
-          </div>
-          <div class="contact-info-card">
-            <div class="contact-icon"><i class="fas fa-envelope"></i></div>
-            <div>
-              <div style="font-size:.85rem;font-weight:600;color:var(--text);margin-bottom:3px;">Email</div>
-              <a href="mailto:support@eshop.com" style="font-size:.82rem;color:var(--primary);">support@eshop.com</a>
-            </div>
-          </div>
-          <div class="contact-info-card">
-            <div class="contact-icon"><i class="fas fa-phone-alt"></i></div>
-            <div>
-              <div style="font-size:.85rem;font-weight:600;color:var(--text);margin-bottom:3px;">Phone</div>
-              <a href="tel:+15551234567" style="font-size:.82rem;color:var(--primary);">+1 (555) 123-4567</a>
-            </div>
-          </div>
-          <div class="contact-info-card">
-            <div class="contact-icon"><i class="fas fa-clock"></i></div>
-            <div>
-              <div style="font-size:.85rem;font-weight:600;color:var(--text);margin-bottom:3px;">Business Hours</div>
-              <div style="font-size:.82rem;color:var(--text-muted);">Mon–Fri: 9AM – 6PM EST<br>Sat: 10AM – 4PM EST</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Social Links -->
-        <div class="mt-4">
-          <div style="font-size:.82rem;font-weight:600;color:var(--text-muted);margin-bottom:12px;text-transform:uppercase;letter-spacing:1px;">Follow Us</div>
-          <div class="d-flex gap-2">
-            <a href="#" class="social-btn" title="Facebook"><i class="fab fa-facebook-f"></i></a>
-            <a href="#" class="social-btn" title="Twitter"><i class="fab fa-twitter"></i></a>
-            <a href="#" class="social-btn" title="Instagram"><i class="fab fa-instagram"></i></a>
-            <a href="#" class="social-btn" title="YouTube"><i class="fab fa-youtube"></i></a>
-          </div>
-        </div>
-      </div>
-
-      <!-- Contact Form -->
-      <div class="col-lg-8">
-        <div class="contact-form-card">
-          <h5 style="font-weight:700;margin-bottom:1.5rem;">Send us a Message</h5>
-
-          <div id="form-alert" style="display:none;" class="mb-3"></div>
-
-          <form id="contact-form" novalidate>
-            <div class="row g-3">
-              <div class="col-md-6">
-                <label class="form-label">First Name *</label>
-                <input type="text" id="first-name" class="form-control" placeholder="John" required>
-              </div>
-              <div class="col-md-6">
-                <label class="form-label">Last Name *</label>
-                <input type="text" id="last-name" class="form-control" placeholder="Doe" required>
-              </div>
-              <div class="col-md-6">
-                <label class="form-label">Email Address *</label>
-                <input type="email" id="email" class="form-control" placeholder="you@example.com" required>
-              </div>
-              <div class="col-md-6">
-                <label class="form-label">Phone Number</label>
-                <input type="tel" id="phone" class="form-control" placeholder="+1 (555) 000-0000">
-              </div>
-              <div class="col-12">
-                <label class="form-label">Subject *</label>
-                <select id="subject" class="form-select" required>
-                  <option value="">Select a subject</option>
-                  <option value="order">Order Inquiry</option>
-                  <option value="return">Return / Refund</option>
-                  <option value="product">Product Question</option>
-                  <option value="shipping">Shipping Issue</option>
-                  <option value="feedback">General Feedback</option>
-                  <option value="other">Other</option>
-                </select>
-              </div>
-              <div class="col-12">
-                <label class="form-label">Message *</label>
-                <textarea id="message" class="form-control" rows="5" placeholder="Tell us how we can help you…" required minlength="20"></textarea>
-                <div style="font-size:.75rem;color:var(--text-faint);margin-top:4px;text-align:right;">
-                  <span id="char-count">0</span>/500 characters
-                </div>
-              </div>
-              <div class="col-12">
-                <button type="submit" class="btn btn-primary" style="padding:12px 32px;">
-                  <i class="fas fa-paper-plane me-2"></i>Send Message
-                </button>
-              </div>
-            </div>
-          </form>
-        </div>
-      </div>
-    </div>
-
-    <!-- FAQ Section -->
-    <div class="mt-5 pt-4" style="border-top:1px solid var(--border-light);">
-      <h5 style="font-weight:700;margin-bottom:1.5rem;">Frequently Asked Questions</h5>
-      <div class="row g-3">
-        <div class="col-md-6">
-          <div class="card p-3" style="border-radius:12px;">
-            <h6 style="font-size:.9rem;font-weight:700;margin-bottom:6px;color:var(--text);">How long does shipping take?</h6>
-            <p style="font-size:.83rem;margin:0;">Standard delivery takes 5-7 business days. Express (2-3 days) and overnight options are available at checkout.</p>
-          </div>
-        </div>
-        <div class="col-md-6">
-          <div class="card p-3" style="border-radius:12px;">
-            <h6 style="font-size:.9rem;font-weight:700;margin-bottom:6px;color:var(--text);">What is your return policy?</h6>
-            <p style="font-size:.83rem;margin:0;">We offer a 30-day hassle-free return policy. Items must be unused and in original packaging.</p>
-          </div>
-        </div>
-        <div class="col-md-6">
-          <div class="card p-3" style="border-radius:12px;">
-            <h6 style="font-size:.9rem;font-weight:700;margin-bottom:6px;color:var(--text);">Is my payment information secure?</h6>
-            <p style="font-size:.83rem;margin:0;">Yes! All transactions are protected with 256-bit SSL encryption. We never store your card details.</p>
-          </div>
-        </div>
-        <div class="col-md-6">
-          <div class="card p-3" style="border-radius:12px;">
-            <h6 style="font-size:.9rem;font-weight:700;margin-bottom:6px;color:var(--text);">Do you ship internationally?</h6>
-            <p style="font-size:.83rem;margin:0;">Yes, we ship to 50+ countries worldwide. International delivery times vary by destination.</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
+<body data-page="contact">
+<main id="main">
+<div class="wrap title"><h1>Contact us</h1><p>Questions about an order, a return or a product.</p></div>
+<section class="wrap sec split">
+  <form id="contact" class="fields" novalidate>
+    <label class="field half">First name *<input name="first" ></label><label class="field half">Last name *<input name="last" ></label>
+    <label class="field half">Email *<input name="email" type="email"></label><label class="field half">Phone<input name="phone" type="tel"></label>
+    <label class="field">Subject *<select name="subject"><option value="">Choose a subject</option><option>Order</option><option>Return or refund</option><option>Product question</option><option>Shipping</option><option>Feedback</option><option>Other</option></select></label>
+    <label class="field">Message *<textarea name="message" rows="6" maxlength="500"></textarea><small><span id="chars">0</span> of 500</small></label>
+    <button class="btn">Send message</button><p id="contact-msg" class="msg" role="status"></p>
+  </form>
+  <aside><h2>Details</h2><p>Sample details for this demonstration.</p><dl><dt>Address</dt><dd>123 E-Shop Street, Tech City</dd><dt>Email</dt><dd>support@eshop.example</dd><dt>Phone</dt><dd>+1 (555) 123-4567</dd><dt>Hours</dt><dd>Mon to Fri 9 to 6, Saturday 10 to 4 (EST)</dd></dl></aside>
 </section>
-
-<!-- Footer -->
-<footer>
-  <div class="container">
-    <div class="row g-5">
-      <div class="col-lg-4">
-        <div class="footer-brand"><span>E-</span>SHOP</div>
-        <p class="footer-desc">Your premium destination for quality products.</p>
-        <div class="d-flex gap-2 mt-3">
-          <a href="#" class="social-btn"><i class="fab fa-facebook-f"></i></a>
-          <a href="#" class="social-btn"><i class="fab fa-twitter"></i></a>
-          <a href="#" class="social-btn"><i class="fab fa-instagram"></i></a>
-        </div>
-      </div>
-      <div class="col-6 col-lg-2">
-        <h6 class="footer-heading">Quick Links</h6>
-        <ul class="footer-links">
-          <li><a href="index.html">Home</a></li>
-          <li><a href="products.html">Products</a></li>
-          <li><a href="cart.html">Cart</a></li>
-          <li><a href="wishlist.html">Wishlist</a></li>
-        </ul>
-      </div>
-    </div>
-    <div class="footer-bottom">&copy; 2025 E-Shop. All rights reserved.</div>
-  </div>
-</footer>
-<button id="back-to-top" title="Back to top"><i class="fas fa-chevron-up"></i></button>
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<section class="wrap sec narrow" id="faq"><h2>Common questions</h2><details><summary>How long does shipping take?</summary><p>Standard delivery takes 5 to 7 business days. Express (2 to 3 days) and next-day options are offered at checkout.</p></details><details><summary>What is the return policy?</summary><p>Unused items in their original packaging can be returned within 30 days.</p></details><details><summary>Is payment information stored?</summary><p>No. This is a demonstration: card details are checked in the page and then discarded.</p></details><details><summary>Do you ship internationally?</summary><p>Checkout accepts several countries, but nothing is actually shipped from this demo.</p></details></section>
+<section class="wrap sec narrow" id="privacy"><h2>Privacy and terms</h2><p>E-Shop is a demonstration. It sells nothing and has no server. Accounts, bag, orders, reviews and messages are kept in your browser's local storage, and clearing site data removes them. Passwords are stored as salted SHA-256 hashes, which is suitable for a demo and not a substitute for server-side authentication.</p></section>
+</main>
 <script src="app.js"></script>
-<script src="shop-plus.js"></script>
-<script>
-// Character counter
-const msgArea = document.getElementById('message');
-msgArea.addEventListener('input', () => {
-  const len = msgArea.value.length;
-  document.getElementById('char-count').textContent = len;
-  if (len > 500) msgArea.value = msgArea.value.slice(0, 500);
-});
-
-function showAlert(msg, type = 'danger') {
-  const box = document.getElementById('form-alert');
-  box.className = `alert alert-${type}`;
-  box.innerHTML = `<i class="fas fa-${type==='success'?'check-circle':'exclamation-circle'} me-2"></i>${msg}`;
-  box.style.display = 'block';
-  box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-}
-
-document.getElementById('contact-form').addEventListener('submit', e => {
-  e.preventDefault();
-  const fname   = document.getElementById('first-name').value.trim();
-  const lname   = document.getElementById('last-name').value.trim();
-  const email   = document.getElementById('email').value.trim();
-  const subject = document.getElementById('subject').value;
-  const message = document.getElementById('message').value.trim();
-
-  if (!fname || !lname || !email || !subject || !message) { showAlert('Please fill in all required fields.'); return; }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showAlert('Please enter a valid email address.'); return; }
-  if (message.length < 20) { showAlert('Message must be at least 20 characters.'); return; }
-
-  // Simulate form submission
-  const btn = e.target.querySelector('button[type="submit"]');
-  btn.disabled = true;
-  btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Sending…';
-
-  setTimeout(() => {
-    showAlert(`Thank you, ${fname}! Your message has been sent. We'll respond within 24 hours.`, 'success');
-    e.target.reset();
-    document.getElementById('char-count').textContent = '0';
-    btn.disabled = false;
-    btn.innerHTML = '<i class="fas fa-paper-plane me-2"></i>Send Message';
-    Toast.show('Message sent successfully!', 'success');
-  }, 1500);
-});
-</script>
+<script src="pages.js"></script>
 </body>
 </html>
