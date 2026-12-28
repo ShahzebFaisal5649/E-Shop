@@ -1,190 +1,133 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Login | E-Commerce Website</title>
-  <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+  <title>Login | E-Shop</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%231D4ED8'/><path d='M10 13h12l-1.5 9H11.5L10 13z' fill='none' stroke='white' stroke-width='1.5'/><path d='M13 13v-2a3 3 0 016 0v2' fill='none' stroke='white' stroke-width='1.5'/></svg>">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
-  <style>
-    .password-strength {
-      margin-top: 5px;
-      font-size: 0.875rem;
-    }
-
-    .password-strength.weak {
-      color: red;
-    }
-
-    .password-strength.medium {
-      color: orange;
-    }
-
-    .password-strength.strong {
-      color: green;
-    }
-
-    .error-message {
-      color: red;
-    }
-  </style>
+  <link rel="stylesheet" href="premium.css">
 </head>
-
 <body>
-  <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-    <a class="navbar-brand" href="#">E-Shop</a>
-    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav"
-      aria-expanded="false" aria-label="Toggle navigation">
-      <span class="navbar-toggler-icon"></span>
-    </button>
-    <div class="collapse navbar-collapse" id="navbarNav">
-      <ul class="navbar-nav mr-auto">
-        <li class="nav-item">
-          <a class="nav-link" href="index.html">Home</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" href="products.html">Products</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" href="index.html#about-us">About Us</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" href="contact.html">Contact</a>
-        </li>
-      </ul>
-      <ul class="navbar-nav ml-auto">
-        <li class="nav-item">
-          <a class="nav-link" href="login.html">Login</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" href="register.html">Register</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" href="cart.html">
-            <i class="fa fa-shopping-cart"></i> Cart
-          </a>
-        </li>
-      </ul>
-    </div>
-  </nav>
 
-  <div class="container mt-5">
-    <div class="row justify-content-center">
-      <div class="col-md-6">
-        <div class="card p-4">
-          <div class="card-body">
-            <h2 class="card-title text-center">Login</h2>
-            <form id="loginForm">
-              <div class="form-group">
-                <label for="username">Username</label>
-                <input type="text" class="form-control" id="username" placeholder="Enter your username" required>
-              </div>
-              <div class="form-group">
-                <label for="email">Email</label>
-                <input type="email" class="form-control" id="email" placeholder="Enter your email" required>
-              </div>
-              <div class="form-group">
-                <label for="password">Password</label>
-                <input type="password" class="form-control" id="password" placeholder="Enter your password" required>
-                <div class="password-strength" id="password-strength"></div>
-              </div>
-              <div class="form-group form-check">
-                <input type="checkbox" class="form-check-input" id="show-password">
-                <label class="form-check-label" for="show-password">Show Password</label>
-              </div>
-              <div class="form-group form-check">
-                <input type="checkbox" class="form-check-input" id="rememberMe">
-                <label class="form-check-label" for="rememberMe">Remember Me</label>
-              </div>
-              <button type="submit" class="btn btn-primary btn-block">Login</button>
-              <a href="forgot-password.html" class="d-block text-center mt-3">Forgot Password?</a>
-              <div id="login-feedback" class="text-center mt-3"></div>
-            </form>
-          </div>
-        </div>
-      </div>
+<nav class="navbar navbar-expand-lg">
+  <div class="container">
+    <a class="navbar-brand" href="index.html"><span class="brand-e">E-</span><span class="brand-shop">SHOP</span></a>
+    <div class="ms-auto d-flex gap-2">
+      <a href="cart.html" class="nav-icon-btn"><i class="fas fa-shopping-bag"></i><span class="nav-badge" id="cart-badge" style="display:none;">0</span></a>
     </div>
   </div>
+</nav>
 
-  <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js"></script>
-  <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+<div class="auth-page">
+  <div class="auth-card">
+    <!-- Logo -->
+    <div class="text-center mb-4">
+      <div style="width:60px;height:60px;border-radius:16px;background:var(--primary-light);border:1px solid #BFDBFE;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;font-size:1.4rem;color:var(--primary);"><i class="fas fa-shopping-bag"></i></div>
+      <h2 class="auth-title">Welcome back</h2>
+      <p class="auth-subtitle">Sign in to your E-Shop account</p>
+    </div>
 
-  <script>
-    $(document).ready(function () {
-      $('#loginForm').submit(function (event) {
-        event.preventDefault();
-        const username = $('#username').val();
-        const email = $('#email').val();
-        const password = $('#password').val();
-        const rememberMe = $('#rememberMe').is(':checked');
+    <div id="alert-box" style="display:none;" class="mb-3"></div>
 
-        if (!validateEmail(email)) {
-          $('#login-feedback').text('Please enter a valid email address.').addClass('error-message');
-          return;
-        }
+    <form id="login-form" novalidate>
+      <div class="mb-3">
+        <label class="form-label">Email Address</label>
+        <div class="input-icon-wrap">
+          <i class="input-icon fas fa-envelope"></i>
+          <input type="email" id="email" class="form-control" placeholder="you@example.com" required autocomplete="email">
+        </div>
+      </div>
 
-        if (username && password) {
-          const storedUser = localStorage.getItem(username);
-          if (storedUser) {
-            const user = JSON.parse(storedUser);
-            if (user.password === password && user.email === email) {
-              $('#login-feedback').text('Login successful! Redirecting...').removeClass('text-danger').addClass('text-success');
-              if (rememberMe) {
-                localStorage.setItem('rememberedUser', username);
-              } else {
-                localStorage.removeItem('rememberedUser');
-              }
-              setTimeout(() => {
-                window.location.href = 'products.html';
-              }, 2000);
-            } else {
-              $('#login-feedback').text('Incorrect username, email, or password.').removeClass('text-success').addClass('text-danger');
-            }
-          } else {
-            $('#login-feedback').text('Username not found.').removeClass('text-success').addClass('text-danger');
-          }
-        } else {
-          $('#login-feedback').text('Please fill out all fields.').addClass('text-danger');
-        }
-      });
+      <div class="mb-3">
+        <div class="d-flex justify-content-between mb-1">
+          <label class="form-label mb-0">Password</label>
+          <a href="#" style="font-size:.78rem;color:var(--primary);">Forgot password?</a>
+        </div>
+        <div class="input-icon-wrap">
+          <i class="input-icon fas fa-lock"></i>
+          <input type="password" id="password" class="form-control" placeholder="••••••••" required autocomplete="current-password">
+          <button type="button" class="toggle-password" onclick="togglePwd('password','eye1')"><i id="eye1" class="far fa-eye"></i></button>
+        </div>
+      </div>
 
-      $('#show-password').change(function () {
-        const passwordField = $('#password');
-        passwordField.attr('type', this.checked ? 'text' : 'password');
-      });
+      <div class="d-flex align-items-center justify-content-between mb-4">
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" id="remember">
+          <label class="form-check-label" for="remember" style="font-size:.84rem;color:var(--text-muted);">Remember me</label>
+        </div>
+      </div>
 
-      $('#password').on('input', function () {
-        const strength = getPasswordStrength($(this).val());
-        const strengthElem = $('#password-strength');
-        strengthElem.text(strength.text).removeClass().addClass('password-strength ' + strength.class);
-      });
+      <button type="submit" class="btn btn-primary w-100" style="padding:13px;font-size:.95rem;">
+        <i class="fas fa-sign-in-alt me-2"></i>Sign In
+      </button>
+    </form>
 
-      function validateEmail(email) {
-        const re = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,6}$/;
-        return re.test(String(email).toLowerCase());
-      }
+    <div class="divider"><span>or continue with</span></div>
 
-      function getPasswordStrength(password) {
-        let strength = { text: 'Weak', class: 'weak' };
-        if (password.length > 6) {
-          strength = { text: 'Medium', class: 'medium' };
-          if (password.length > 10 && /[\W_]/.test(password)) {
-            strength = { text: 'Strong', class: 'strong' };
-          }
-        }
-        return strength;
-      }
+    <div class="d-flex gap-2">
+      <button class="btn w-100" onclick="demoLogin()" style="background:var(--bg-card-2);border:1px solid var(--border);color:var(--text-muted);border-radius:10px;font-size:.85rem;padding:11px;">
+        <i class="fas fa-user me-2"></i>Demo Account
+      </button>
+    </div>
 
-      const rememberedUser = localStorage.getItem('rememberedUser');
-      if (rememberedUser) {
-        $('#username').val(rememberedUser);
-        $('#rememberMe').prop('checked', true);
-      }
-    });
-  </script>
+    <p class="text-center mt-4" style="font-size:.85rem;color:var(--text-muted);">
+      Don't have an account? <a href="register.html" style="color:var(--primary);font-weight:600;">Create one</a>
+    </p>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="app.js"></script>
+<script src="shop-plus.js"></script>
+<script>
+function togglePwd(inputId, iconId) {
+  const input = document.getElementById(inputId);
+  const icon  = document.getElementById(iconId);
+  if (input.type === 'password') { input.type = 'text'; icon.className = 'far fa-eye-slash'; }
+  else { input.type = 'password'; icon.className = 'far fa-eye'; }
+}
+
+function showAlert(msg, type = 'danger') {
+  const box = document.getElementById('alert-box');
+  box.className = `alert alert-${type} mb-3`;
+  box.innerHTML = `<i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'} me-2"></i>${msg}`;
+  box.style.display = 'block';
+}
+
+document.getElementById('login-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const email    = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+  const remember = document.getElementById('remember').checked;
+
+  if (!email || !password) { showAlert('Please fill in all fields.'); return; }
+
+  const result = await Auth.login(email, password);
+  if (result.ok) {
+    if (remember) localStorage.setItem('eshop_remember', email);
+    showAlert('Login successful! Redirecting…', 'success');
+    setTimeout(() => window.location.href = 'products.html', 1400);
+  } else {
+    showAlert(result.msg);
+  }
+});
+
+async function demoLogin() {
+  // Create and immediately log in a demo user
+  await Auth.register('DemoUser', 'demo@eshop.com', 'demo1234');
+  const r = await Auth.login('demo@eshop.com', 'demo1234');
+  if (r.ok) { showAlert('Logged in as Demo User!', 'success'); setTimeout(() => window.location.href = 'products.html', 1200); }
+}
+
+// Pre-fill remembered email
+const remembered = localStorage.getItem('eshop_remember');
+if (remembered) { document.getElementById('email').value = remembered; document.getElementById('remember').checked = true; }
+
+// Redirect if already logged in
+if (Auth.isLoggedIn()) window.location.href = 'products.html';
+</script>
 </body>
-
 </html>

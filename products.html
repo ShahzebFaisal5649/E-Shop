@@ -1,390 +1,381 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Products | E-Commerce Website</title>
-  <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+  <title>Products | E-Shop</title>
+  <meta name="description" content="Browse all products at E-Shop — Electronics, Fashion, Home, Sports and more.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%231D4ED8'/><path d='M10 13h12l-1.5 9H11.5L10 13z' fill='none' stroke='white' stroke-width='1.5'/><path d='M13 13v-2a3 3 0 016 0v2' fill='none' stroke='white' stroke-width='1.5'/></svg>">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
   <link rel="stylesheet" href="styles.css">
-<style>
-body {
-  background-color: #f8f9fa;
-}
-
-.navbar {
-  margin-bottom: 20px;
-}
-
-.navbar-brand {
-  font-size: 1.8rem;
-}
-
-.product-card {
-  background: #fff;
-  border: 1px solid #ddd;
-  border-radius: 10px;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-  transition: transform 0.3s;
-}
-
-.product-card:hover {
-  transform: translateY(-5px);
-}
-
-.carousel-indicators li {
-  background-color: #000;
-}
-
-.carousel-inner {
-  border-radius: 5px;
-  overflow: hidden;
-}
-
-.carousel-control-prev,
-.carousel-control-next {
-  background: rgba(0, 0, 0, 0.5);
-  border-radius: 50%;
-}
-
-.form-control {
-  border-radius: 20px;
-}
-
-.toast {
-  position: fixed;
-  top: 20px;
-  right: 20px;
-  z-index: 1050;
-  background-color: #28a745;
-  color: #fff;
-}
-
-h2 {
-  font-family: 'Montserrat', sans-serif;
-  font-weight: 700;
-}
-
-.btn-primary {
-  background-color: #007bff;
-  border: none;
-  border-radius: 20px;
-  padding: 10px 20px;
-  transition: background-color 0.3s;
-}
-
-.btn-primary:hover {
-  background-color: #0056b3;
-}
-
-.product-list .product-card {
-  margin-bottom: 20px;
-}
-
-/* Adjust the carousel to match the width and height of filtered products section */
-#productCarousel {
-  max-width: 50%; /* Match filtered products section width */
-  height: auto;
-  margin: 0 auto;  /* Center carousel */
-}
-
-#productCarousel .carousel-inner {
-  width: 100%; /* Ensure carousel inner takes full width */
-}
-
-#productCarousel .carousel-item img {
-  max-width: 100%;
-  max-height: 100%;
-  width: auto;
-  height: auto;
-  display: block;
-  margin: 0 auto;
-}
-
-/* Adjust image and carousel container */
-#productCarousel .carousel-item {
-  height: 300px; /* Adjust based on the height of the images in filtered products */
-}
-
-#productCarousel .carousel-item img {
-  height: 100%; /* Ensure image fills the container height */
-  width: auto;  /* Maintain aspect ratio */
-}
-
-.carousel-caption {
-  bottom: 0; /* Ensure captions are at the bottom */
-  background: rgba(0, 0, 0, 0.5); /* Dark background for better readability */
-  color: #fff;
-  padding: 10px;
-}
-  </style>
+  <link rel="stylesheet" href="premium.css">
 </head>
-
 <body>
-  <!-- Navigation Bar -->
-  <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-    <a class="navbar-brand" href="#">E-Shop</a>
-    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+
+<!-- ── Navbar ──────────────────────────────────────────────── -->
+<nav class="navbar navbar-expand-lg">
+  <div class="container">
+    <a class="navbar-brand" href="index.html"><span class="brand-e">E-</span><span class="brand-shop">SHOP</span></a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
       <span class="navbar-toggler-icon"></span>
     </button>
-    <div class="collapse navbar-collapse" id="navbarNav">
-      <ul class="navbar-nav mr-auto">
-        <li class="nav-item">
-          <a class="nav-link" href="index.html">Home</a>
-        </li>
-        <li class="nav-item active">
-          <a class="nav-link" href="products.html">Products <span class="sr-only">(current)</span></a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" href="index.html#about-us">About Us</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" href="contact.html">Contact</a>
-        </li>
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav mx-auto gap-1">
+        <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+        <li class="nav-item"><a class="nav-link active" href="products.html">Products</a></li>
+        <li class="nav-item"><a class="nav-link" href="wishlist.html">Wishlist</a></li>
+        <li class="nav-item"><a class="nav-link" href="contact.html">Contact</a></li>
       </ul>
-      <ul class="navbar-nav ml-auto">
-        <li class="nav-item">
-          <a class="nav-link" href="login.html">Login</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" href="register.html">Register</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" href="cart.html">
-            <i class="fa fa-shopping-cart"></i> Cart
-          </a>
-        </li>
-      </ul>
+      <div class="d-flex align-items-center gap-2">
+        <a href="wishlist.html" class="nav-icon-btn" title="Wishlist">
+          <i class="far fa-heart"></i>
+          <span class="nav-badge" id="wishlist-badge" style="display:none;">0</span>
+        </a>
+        <a href="cart.html" class="nav-icon-btn" title="Cart">
+          <i class="fas fa-shopping-bag"></i>
+          <span class="nav-badge" id="cart-badge" style="display:none;">0</span>
+        </a>
+        <a href="login.html" class="btn btn-outline-primary btn-sm nav-login" style="border-radius:8px;padding:7px 14px;font-size:.82rem;">Login</a>
+        <a href="register.html" class="btn btn-primary btn-sm nav-register" style="border-radius:8px;padding:7px 14px;font-size:.82rem;">Register</a>
+        <div class="dropdown nav-user" style="display:none;">
+          <button class="nav-icon-btn dropdown-toggle" data-bs-toggle="dropdown" style="width:auto;padding:0 12px;gap:6px;font-size:.82rem;">
+            <i class="fas fa-user"></i><span class="nav-username"></span>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end nav-dropdown">
+            <li><a class="dropdown-item nav-dropdown-item" href="#" onclick="Auth.logout()"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+          </ul>
+        </div>
+      </div>
     </div>
-  </nav>
+  </div>
+</nav>
 
-  <!-- Product Section -->
+<!-- ── Page Header ─────────────────────────────────────────── -->
+<div class="page-header">
   <div class="container">
-    <h2 class="text-center mb-4 text-warning">Our Products</h2>
+    <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="index.html">Home</a></li><li class="breadcrumb-item active">Products</li></ol></nav>
+    <h1 class="section-title mt-2">Our Products</h1>
+    <p class="section-subtitle mt-1">Explore our full catalog of 20 premium products</p>
+  </div>
+</div>
 
-    <!-- Search, Filter, and Sort Options -->
-    <div class="row mb-4">
-      <div class="col-md-4">
-        <h5>Search</h5>
-        <div class="input-group">
-          <input type="text" id="search-input" class="form-control" placeholder="Search products...">
-          <div class="input-group-append">
-            <span class="input-group-text"><i class="fa fa-search"></i></span>
+<!-- ── Products Layout ─────────────────────────────────────── -->
+<section class="section">
+  <div class="container">
+    <div class="row g-4">
+
+      <!-- Sidebar Filters -->
+      <div class="col-lg-3">
+        <div class="filter-panel" id="filter-sidebar">
+          <h6 class="filter-label mb-3"><i class="fas fa-sliders-h me-2"></i>Filters</h6>
+
+          <!-- Search -->
+          <div class="mb-4">
+            <div class="filter-label">Search</div>
+            <div class="input-group">
+              <span class="input-group-text" style="background:var(--bg-input);border:1px solid var(--border);border-right:none;"><i class="fas fa-search" style="color:var(--text-faint);font-size:.85rem;"></i></span>
+              <input type="text" id="search-input" class="form-control" placeholder="Search products..." style="border-left:none;">
+            </div>
+          </div>
+
+          <!-- Category -->
+          <div class="mb-4">
+            <div class="filter-label">Category</div>
+            <div class="d-flex flex-column gap-2 mt-2" id="category-filters">
+              <label class="d-flex align-items-center gap-2 cursor-pointer" style="cursor:pointer;">
+                <input type="radio" name="cat" value="all" checked class="form-check-input mt-0"> <span style="font-size:.87rem;">All Categories</span>
+                <span class="ms-auto" style="font-size:.75rem;color:var(--text-muted);">20</span>
+              </label>
+              <label class="d-flex align-items-center gap-2" style="cursor:pointer;">
+                <input type="radio" name="cat" value="electronics" class="form-check-input mt-0"> <span style="font-size:.87rem;">Electronics</span>
+                <span class="ms-auto" style="font-size:.75rem;color:var(--text-muted);">10</span>
+              </label>
+              <label class="d-flex align-items-center gap-2" style="cursor:pointer;">
+                <input type="radio" name="cat" value="fashion" class="form-check-input mt-0"> <span style="font-size:.87rem;">Fashion</span>
+                <span class="ms-auto" style="font-size:.75rem;color:var(--text-muted);">4</span>
+              </label>
+              <label class="d-flex align-items-center gap-2" style="cursor:pointer;">
+                <input type="radio" name="cat" value="home" class="form-check-input mt-0"> <span style="font-size:.87rem;">Home & Living</span>
+                <span class="ms-auto" style="font-size:.75rem;color:var(--text-muted);">4</span>
+              </label>
+              <label class="d-flex align-items-center gap-2" style="cursor:pointer;">
+                <input type="radio" name="cat" value="sports" class="form-check-input mt-0"> <span style="font-size:.87rem;">Sports</span>
+                <span class="ms-auto" style="font-size:.75rem;color:var(--text-muted);">3</span>
+              </label>
+              <label class="d-flex align-items-center gap-2" style="cursor:pointer;">
+                <input type="radio" name="cat" value="beauty" class="form-check-input mt-0"> <span style="font-size:.87rem;">Beauty</span>
+                <span class="ms-auto" style="font-size:.75rem;color:var(--text-muted);">1</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Price Range -->
+          <div class="mb-4">
+            <div class="filter-label">Price Range</div>
+            <div class="d-flex justify-content-between mb-2">
+              <span style="font-size:.82rem;color:var(--text-muted);">$<span id="price-min-lbl">0</span></span>
+              <span style="font-size:.82rem;color:var(--text-muted);">$<span id="price-max-lbl">200</span></span>
+            </div>
+            <input type="range" id="price-max" min="0" max="200" value="200" step="5">
+          </div>
+
+          <!-- Rating -->
+          <div class="mb-4">
+            <div class="filter-label">Min Rating</div>
+            <div class="d-flex flex-column gap-2 mt-2">
+              <label class="d-flex align-items-center gap-2" style="cursor:pointer;">
+                <input type="radio" name="rating" value="0" checked class="form-check-input mt-0">
+                <span style="font-size:.87rem;color:var(--accent);">All</span>
+              </label>
+              <label class="d-flex align-items-center gap-2" style="cursor:pointer;">
+                <input type="radio" name="rating" value="4" class="form-check-input mt-0">
+                <span style="font-size:.85rem;color:#F59E0B;">&#9733;&#9733;&#9733;&#9733;</span><span style="font-size:.78rem;color:var(--text-muted);">4+</span>
+              </label>
+              <label class="d-flex align-items-center gap-2" style="cursor:pointer;">
+                <input type="radio" name="rating" value="4.5" class="form-check-input mt-0">
+                <span style="font-size:.85rem;color:#F59E0B;">&#9733;&#9733;&#9733;&#9733;&#189;</span><span style="font-size:.78rem;color:var(--text-muted);">4.5+</span>
+              </label>
+              <label class="d-flex align-items-center gap-2" style="cursor:pointer;">
+                <input type="radio" name="rating" value="5" class="form-check-input mt-0">
+                <span style="font-size:.85rem;color:#F59E0B;">&#9733;&#9733;&#9733;&#9733;&#9733;</span><span style="font-size:.78rem;color:var(--text-muted);">5 only</span>
+              </label>
+            </div>
+          </div>
+
+          <button class="btn btn-outline-primary w-100 btn-sm" onclick="resetFilters()">
+            <i class="fas fa-redo me-1"></i> Reset Filters
+          </button>
+        </div>
+      </div>
+
+      <!-- Products Grid -->
+      <div class="col-lg-9">
+        <!-- Top Bar -->
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4">
+          <div style="font-size:.87rem;color:var(--text-muted);">
+            Showing <strong id="result-count" style="color:var(--text);">20</strong> products
+          </div>
+          <div class="d-flex align-items-center gap-3">
+            <!-- Sort -->
+            <select id="sort-select" class="form-select form-select-sm" style="width:auto;">
+              <option value="">Sort: Default</option>
+              <option value="price-asc">Price: Low → High</option>
+              <option value="price-desc">Price: High → Low</option>
+              <option value="rating">Top Rated</option>
+              <option value="popular">Most Popular</option>
+            </select>
+            <!-- View toggle -->
+            <div class="d-flex gap-1">
+              <button class="nav-icon-btn active" id="grid-view" onclick="setView('grid')" title="Grid View" style="width:34px;height:34px;border-radius:8px;">
+                <i class="fas fa-th-large" style="font-size:.8rem;"></i>
+              </button>
+              <button class="nav-icon-btn" id="list-view" onclick="setView('list')" title="List View" style="width:34px;height:34px;border-radius:8px;">
+                <i class="fas fa-list" style="font-size:.8rem;"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mobile filter toggle -->
+        <button class="btn btn-outline-primary btn-sm d-lg-none mb-3 w-100" type="button" data-bs-toggle="collapse" data-bs-target="#mobileFilers">
+          <i class="fas fa-sliders-h me-2"></i>Show Filters
+        </button>
+        <div class="collapse d-lg-none mb-4" id="mobileFilers">
+          <div class="filter-panel">
+            <div class="row g-3">
+              <div class="col-12">
+                <label class="filter-label">Search</label>
+                <input type="text" id="mobile-search" class="form-control form-control-sm" placeholder="Search...">
+              </div>
+              <div class="col-6">
+                <label class="filter-label">Category</label>
+                <select id="mobile-cat" class="form-select form-select-sm">
+                  <option value="all">All</option>
+                  <option value="electronics">Electronics</option>
+                  <option value="fashion">Fashion</option>
+                  <option value="home">Home</option>
+                  <option value="sports">Sports</option>
+                  <option value="beauty">Beauty</option>
+                </select>
+              </div>
+              <div class="col-6">
+                <label class="filter-label">Max Price</label>
+                <select id="mobile-price" class="form-select form-select-sm">
+                  <option value="200">All prices</option>
+                  <option value="20">Under $20</option>
+                  <option value="50">Under $50</option>
+                  <option value="100">Under $100</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Grid -->
+        <div class="row" id="products-grid"></div>
+
+        <!-- Empty State -->
+        <div id="empty-state" class="empty-state" style="display:none;">
+          <div class="empty-icon"><i class="fas fa-search"></i></div>
+          <h5 style="margin-bottom:.5rem;">No Products Found</h5>
+          <p>Try adjusting your search or filters.</p>
+          <button class="btn btn-primary mt-2" onclick="resetFilters()">Reset Filters</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Footer ─────────────────────────────────────────────── -->
+<footer>
+  <div class="container">
+    <div class="row g-5">
+      <div class="col-lg-4">
+        <div class="footer-brand"><span>E-</span>SHOP</div>
+        <p class="footer-desc">Your premium destination for quality products.</p>
+        <div class="d-flex gap-2 mt-3">
+          <a href="#" class="social-btn"><i class="fab fa-facebook-f"></i></a>
+          <a href="#" class="social-btn"><i class="fab fa-twitter"></i></a>
+          <a href="#" class="social-btn"><i class="fab fa-instagram"></i></a>
+        </div>
+      </div>
+      <div class="col-6 col-lg-2">
+        <h6 class="footer-heading">Shop</h6>
+        <ul class="footer-links">
+          <li><a href="products.html">All Products</a></li>
+          <li><a href="products.html?cat=electronics">Electronics</a></li>
+          <li><a href="products.html?cat=fashion">Fashion</a></li>
+          <li><a href="cart.html">Cart</a></li>
+        </ul>
+      </div>
+      <div class="col-6 col-lg-2">
+        <h6 class="footer-heading">Help</h6>
+        <ul class="footer-links">
+          <li><a href="contact.html">Contact</a></li>
+          <li><a href="#">FAQ</a></li>
+          <li><a href="#">Shipping</a></li>
+          <li><a href="#">Returns</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">&copy; 2025 E-Shop. All rights reserved.</div>
+  </div>
+</footer>
+<button id="back-to-top" title="Back to top"><i class="fas fa-chevron-up"></i></button>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="app.js"></script>
+<script src="shop-plus.js"></script>
+<script>
+let currentView = 'grid';
+let activeFilters = { category: 'all', priceMax: 200, rating: 0, query: '' };
+
+// ── Read URL params on load
+const urlParams = new URLSearchParams(window.location.search);
+if (urlParams.get('cat')) {
+  activeFilters.category = urlParams.get('cat');
+  const radio = document.querySelector(`input[name="cat"][value="${activeFilters.category}"]`);
+  if (radio) radio.checked = true;
+}
+
+function getFilters() {
+  return {
+    category: document.querySelector('input[name="cat"]:checked')?.value || 'all',
+    priceMax: +document.getElementById('price-max').value,
+    rating:   +document.querySelector('input[name="rating"]:checked')?.value || 0,
+    query:    document.getElementById('search-input').value.trim(),
+    sort:     document.getElementById('sort-select').value,
+  };
+}
+
+function applyFilters() {
+  const f = getFilters();
+  let results = PRODUCTS;
+  if (f.query)            results = results.filter(p => p.name.toLowerCase().includes(f.query.toLowerCase()) || p.description.toLowerCase().includes(f.query.toLowerCase()) || p.tags.some(t => t.includes(f.query.toLowerCase())));
+  if (f.category !== 'all') results = results.filter(p => p.category === f.category);
+  results = results.filter(p => p.price <= f.priceMax);
+  if (f.rating > 0)       results = results.filter(p => p.rating >= f.rating);
+  if (f.sort === 'price-asc')  results = [...results].sort((a,b) => a.price - b.price);
+  if (f.sort === 'price-desc') results = [...results].sort((a,b) => b.price - a.price);
+  if (f.sort === 'rating')     results = [...results].sort((a,b) => b.rating - a.rating);
+  if (f.sort === 'popular')    results = [...results].sort((a,b) => b.sold - a.sold);
+  renderGrid(results);
+}
+
+function renderGrid(products) {
+  const grid = document.getElementById('products-grid');
+  const empty = document.getElementById('empty-state');
+  document.getElementById('result-count').textContent = products.length;
+  if (!products.length) {
+    grid.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+  if (currentView === 'grid') {
+    grid.innerHTML = products.map(p => renderProductCard(p)).join('');
+  } else {
+    grid.innerHTML = products.map(p => `
+      <div class="col-12 mb-3">
+        <div class="product-card" style="flex-direction:row;height:auto;">
+          <div class="product-img-wrap" style="width:160px;min-width:160px;height:130px;border-radius:var(--radius-lg) 0 0 var(--radius-lg);">
+            <img src="${p.image}" class="product-img" alt="${p.name}" onerror="this.src='https://via.placeholder.com/160x130/1a1a2e/6366f1?text=?'">
+            ${p.badge ? `<span class="product-badge badge-${p.badge.toLowerCase()}">${p.badge}</span>` : ''}
+            <button class="wishlist-btn ${Wishlist.has(p.id) ? 'active' : ''}" onclick="toggleWishlist(${p.id},this)"><i class="fa${Wishlist.has(p.id)?'s':'r'} fa-heart"></i></button>
+          </div>
+          <div class="product-info flex-row flex-wrap" style="flex-direction:row;align-items:center;gap:0;padding:14px 20px;">
+            <div style="flex:1;min-width:180px;">
+              <span class="product-category">${p.category}</span>
+              <h6 class="product-name mt-1">${p.name}</h6>
+              <p style="font-size:.82rem;color:var(--text-muted);margin:4px 0;">${p.description.slice(0,80)}...</p>
+              <div class="product-rating">${renderStars(p.rating)}<span class="review-count ms-1">(${p.reviews})</span></div>
+            </div>
+            <div class="d-flex flex-column align-items-end gap-2 ms-3">
+              <div class="product-price-row"><span class="product-price">$${p.price.toFixed(2)}</span>${p.original?`<span class="product-original">$${p.original.toFixed(2)}</span>`:''}</div>
+              <button class="btn btn-add-cart" onclick="Cart.add(${p.id})"><i class="fas fa-shopping-cart"></i> Add to Cart</button>
+            </div>
           </div>
         </div>
       </div>
-      <div class="col-md-4">
-        <h5>Filter by Price</h5>
-        <select id="filter-price" class="form-control">
-          <option value="all">All Prices</option>
-          <option value="0-20">Under $20</option>
-          <option value="20-50">$20 - $50</option>
-          <option value="50-100">$50 - $100</option>
-          <option value="100">$100 and above</option>
-        </select>
-      </div>
-      <div class="col-md-4">
-        <h5>Sort By</h5>
-        <select id="sort-options" class="form-control">
-          <option value="default">Default</option>
-          <option value="price-asc">Price: Low to High</option>
-          <option value="price-desc">Price: High to Low</option>
-        </select>
-      </div>
-    </div>
+    `).join('');
+  }
+}
 
-    <!-- Featured Products Carousel -->
-    <div id="productCarousel" class="carousel slide" data-ride="carousel">
-      <ol class="carousel-indicators">
-        <!-- Dynamically generated indicators -->
-      </ol>
-      <div class="carousel-inner" id="carousel-inner">
-        <!-- Dynamic content will be inserted here -->
-      </div>
-      <a class="carousel-control-prev" href="#productCarousel" role="button" data-slide="prev">
-        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-        <span class="sr-only">Previous</span>
-      </a>
-      <a class="carousel-control-next" href="#productCarousel" role="button" data-slide="next">
-        <span class="carousel-control-next-icon" aria-hidden="true"></span>
-        <span class="sr-only">Next</span>
-      </a>
-    </div>
-  </div>
+function setView(view) {
+  currentView = view;
+  document.getElementById('grid-view').style.background = view === 'grid' ? 'var(--primary-light)' : '';
+  document.getElementById('list-view').style.background = view === 'list' ? 'var(--primary-light)' : '';
+  applyFilters();
+}
 
-    <!-- Filtered Products Section -->
-    <div id="product-list" class="row"></div>
+function resetFilters() {
+  document.getElementById('search-input').value = '';
+  document.querySelector('input[name="cat"][value="all"]').checked = true;
+  document.getElementById('price-max').value = 200;
+  document.getElementById('price-max-lbl').textContent = 200;
+  document.querySelector('input[name="rating"][value="0"]').checked = true;
+  document.getElementById('sort-select').value = '';
+  applyFilters();
+}
 
-    <!-- Toast notification -->
-    <div class="toast" data-autohide="false">
-      <div class="toast-header">
-        <strong class="mr-auto text-primary">Notification</strong>
-        <button type="button" class="ml-2 mb-1 close" data-dismiss="toast">&times;</button>
-      </div>
-      <div class="toast-body"></div>
-    </div>
-  </div>
+// Event listeners
+document.getElementById('search-input').addEventListener('input', applyFilters);
+document.querySelectorAll('input[name="cat"]').forEach(r => r.addEventListener('change', applyFilters));
+document.querySelectorAll('input[name="rating"]').forEach(r => r.addEventListener('change', applyFilters));
+document.getElementById('price-max').addEventListener('input', e => {
+  document.getElementById('price-max-lbl').textContent = e.target.value;
+  applyFilters();
+});
+document.getElementById('sort-select').addEventListener('change', applyFilters);
 
-  <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.6.0/dist/umd/popper.min.js"></script>
-  <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
-  <script src="products.js"></script>
+// Mobile filters
+document.getElementById('mobile-search')?.addEventListener('input', e => { document.getElementById('search-input').value = e.target.value; applyFilters(); });
+document.getElementById('mobile-cat')?.addEventListener('change', e => { document.querySelector(`input[name="cat"][value="${e.target.value}"]`).checked = true; applyFilters(); });
+document.getElementById('mobile-price')?.addEventListener('change', e => { document.getElementById('price-max').value = e.target.value; applyFilters(); });
+
+// Init
+applyFilters();
+</script>
 </body>
-
-</html>
-
-
-  <!-- Custom JavaScript for Products -->
-  <script>
-    $(document).ready(function() {
-      const products = [
-        { id: 1, name: 'Car Phone Holder', price: 19.99, description: 'A convenient holder for your car.', image: 'images/Car-Phone-Holder.jpg' },
-        { id: 2, name: 'Ice Skates', price: 49.99, description: 'Perfect for winter sports enthusiasts.', image: 'images/Ice-Skates.jpg' },
-        { id: 3, name: 'Phone Lenses', price: 39.99, description: 'Enhance your smartphone photography.', image: 'images/Phone-Lenses.jpg' },
-        { id: 4, name: 'Portable Blender', price: 59.99, description: 'Blend your favorite smoothies on the go.', image: 'images/portable-blender.jpg' },
-        { id: 5, name: 'Scented Candles', price: 19.99, description: 'Create a cozy atmosphere with soothing scents.', image: 'images/Scented-Candles.jpg' },
-        { id: 6, name: 'Sweaters', price: 39.99, description: 'Stay warm and stylish with our cozy sweaters.', image: 'images/Sweaters.jpg' },
-        { id: 7, name: 'Wireless Phone Chargers', price: 29.99, description: 'Charge your phone effortlessly without cables.', image: 'images/Wireless-Phone-Chargers.jpg' },
-        { id: 8, name: 'Yoga Mats', price: 24.99, description: 'Enhance your workout with our premium yoga mats.', image: 'images/Yoga-Mats.jpg' },
-        { id: 9, name: 'Wifi Repeater', price: 39.99, description: 'Extend your WiFi coverage effortlessly.', image: 'images/Wifi-Repeater.jpg' },
-        { id: 10, name: 'Wrist Watches', price: 89.99, description: 'Stay punctual and stylish with our elegant wrist watches.', image: 'images/Wrist-Watches.jpg' },
-      ];
-	  function populateCarousel(filteredProducts) {
-      const carouselInner = $('#carousel-inner');
-      const carouselIndicators = $('.carousel-indicators');
-      let slideItems = '';
-      let indicators = '';
-      let currentSlide = 0;
-
-      for (let i = 0; i < filteredProducts.length; i += 3) {
-        let slideContent = '<div class="carousel-item' + (currentSlide === 0 ? ' active' : '') + '"><div class="row no-gutters">';
-
-        for (let j = i; j < i + 3 && j < filteredProducts.length; j++) {
-          const product = filteredProducts[j];
-          slideContent += `
-            <div class="col-md-4 mb-4">
-              <div class="product-card">
-                <img src="${product.image}" class="card-img-top" alt="${product.name}">
-                <div class="card-body">
-                  <h5 class="card-title">${product.name}</h5>
-                  <p class="card-text">$${product.price.toFixed(2)}</p>
-                  <p class="card-text">${product.description}</p>
-                  <button class="btn btn-primary add-to-cart" data-id="${product.id}" data-name="${product.name}" data-price="${product.price}">Add to Cart</button>
-                </div>
-              </div>
-            </div>
-          `;
-        }
-
-        slideContent += '</div></div>';
-        slideItems += slideContent;
-        indicators += `<li data-target="#productCarousel" data-slide-to="${currentSlide}" class="${currentSlide === 0 ? 'active' : ''}"></li>`;
-        currentSlide++;
-      }
-
-      carouselInner.html(slideItems);
-      carouselIndicators.html(indicators);
-
-      // Reinitialize carousel after dynamic content update
-      $('#productCarousel').carousel('dispose').carousel();
-    }
-
-
-      const renderProducts = (productsToRender) => {
-        $('#product-list').empty();
-        productsToRender.forEach(product => {
-          $('#product-list').append(`
-            <div class="col-md-4 product-list">
-              <div class="card product-card">
-                <img src="${product.image}" class="card-img-top" alt="${product.name}">
-                <div class="card-body">
-                  <h5 class="card-title">${product.name}</h5>
-                  <p class="card-text">${product.description}</p>
-                  <p class="card-text text-primary">$${product.price.toFixed(2)}</p>
-                  <button class="btn btn-primary add-to-cart" data-id="${product.id}">Add to Cart</button>
-                </div>
-              </div>
-            </div>
-          `);
-        });
-      };
-
-      const renderCarousel = () => {
-        $('#carousel-inner').empty();
-        products.slice(0, 3).forEach((product, index) => {
-          $('#carousel-inner').append(`
-            <div class="carousel-item ${index === 0 ? 'active' : ''}">
-              <img src="${product.image}" class="d-block w-100" alt="${product.name}">
-              <div class="carousel-caption d-none d-md-block">
-                <h5>${product.name}</h5>
-                <p>${product.description}</p>
-                <p class="text-primary">$${product.price.toFixed(2)}</p>
-              </div>
-            </div>
-          `);
-          $('.carousel-indicators').append(`
-            <li data-target="#productCarousel" data-slide-to="${index}" class="${index === 0 ? 'active' : ''}"></li>
-          `);
-        });
-      };
-
-      renderProducts(products);
-      renderCarousel();
-
-      $('#search-input').on('input', function() {
-        const searchTerm = $(this).val().toLowerCase();
-        const filteredProducts = products.filter(product =>
-          product.name.toLowerCase().includes(searchTerm) ||
-          product.description.toLowerCase().includes(searchTerm)
-        );
-        renderProducts(filteredProducts);
-      });
-
-      $('#filter-price').on('change', function() {
-        const filterValue = $(this).val();
-        let filteredProducts = products;
-        if (filterValue !== 'all') {
-          const [min, max] = filterValue.split('-').map(Number);
-          filteredProducts = products.filter(product => {
-            if (max) {
-              return product.price >= min && product.price <= max;
-            }
-            return product.price >= min;
-          });
-        }
-        renderProducts(filteredProducts);
-      });
-
-      $('#sort-options').on('change', function() {
-        const sortValue = $(this).val();
-        const sortedProducts = [...products];
-        if (sortValue === 'price-asc') {
-          sortedProducts.sort((a, b) => a.price - b.price);
-        } else if (sortValue === 'price-desc') {
-          sortedProducts.sort((a, b) => b.price - a.price);
-        }
-        renderProducts(sortedProducts);
-      });
-
-      $(document).on('click', '.add-to-cart', function() {
-        const productId = $(this).data('id');
-        const product = products.find(p => p.id === productId);
-        let cart = JSON.parse(localStorage.getItem('cart')) || [];
-        const existingProduct = cart.find(item => item.id === productId);
-        if (existingProduct) {
-          existingProduct.quantity += 1;
-        } else {
-          product.quantity = 1;
-          cart.push(product);
-        }
-        localStorage.setItem('cart', JSON.stringify(cart));
-        $('.toast-body').text('Product added to cart!');
-        $('.toast').toast('show');
-      });
-    });
-
-  </script>
-</body>
-
 </html>
