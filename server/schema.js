@@ -1,5 +1,5 @@
 // Every table lives in the "eshop" schema because the database is shared with other apps.
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 export const SCHEMA = [
   `create table if not exists eshop.meta (id int primary key, version int not null)`,
@@ -66,6 +66,23 @@ export const SCHEMA = [
   `create table if not exists eshop.stock_alerts (
     user_id int not null references eshop.users(id) on delete cascade,
     product_id int not null references eshop.products(id), primary key (user_id, product_id))`,
+  // Version 2: colours, delivery booking, questions, the stock ledger and shared wishlists.
+  `alter table eshop.cart_items add column if not exists option text not null default ''`,
+  `alter table eshop.order_items add column if not exists option text not null default ''`,
+  `alter table eshop.orders add column if not exists delivery_date date`,
+  `alter table eshop.orders add column if not exists delivery_slot text not null default ''`,
+  `create table if not exists eshop.questions (
+    id serial primary key, product_id int not null references eshop.products(id), user_id int not null references eshop.users(id),
+    body text not null, answer text not null default '', answered_at timestamptz, created_at timestamptz not null default now())`,
+  `create table if not exists eshop.stock_moves (
+    id serial primary key, product_id int not null references eshop.products(id), change int not null, stock_after int not null,
+    reason text not null, user_id int references eshop.users(id) on delete set null, at timestamptz not null default now())`,
+  `create table if not exists eshop.wishlist_shares (
+    user_id int primary key references eshop.users(id) on delete cascade, token text not null unique,
+    created_at timestamptz not null default now())`,
+  `create index if not exists questions_product on eshop.questions (product_id)`,
+  `create index if not exists stock_moves_product on eshop.stock_moves (product_id, id)`,
+  `create index if not exists orders_delivery on eshop.orders (delivery_date)`,
   `create index if not exists orders_user on eshop.orders (user_id)`,
   `create index if not exists order_items_product on eshop.order_items (product_id)`,
   `create index if not exists notifications_user on eshop.notifications (user_id, read)`,

@@ -2,6 +2,8 @@
 import { SCHEMA, SCHEMA_VERSION } from "./schema.js";
 import { PRODUCTS, COUPONS } from "./catalogue.js";
 import { hashPassword } from "./lib.js";
+import { photo } from "./catalogue.js";
+import { MODEL_NAMES } from "./options.js";
 
 const DATE = 1082, NUMERIC = 1700, INT8 = 20, TIMESTAMPTZ = 1184;
 const iso = (v) => new Date(v).toISOString();
@@ -48,6 +50,31 @@ export async function connectPglite(dir) {
   };
 }
 
+// A shop opened before version 2: retire the old 3D names, give the two matching products their new
+// pictures (only if staff have not changed the photo), and add the products that arrived with them.
+async function upgradeCatalogue(q, add) {
+  await q(`update eshop.products set model='' where model <> '' and not (model = any($1))`, [MODEL_NAMES]);
+  await q("update eshop.products set model='' where model='speaker' and image <> '/products/speaker.jpg'");
+  const before = { watch: ["Chronograph Wrist Watch", "1524592094714-0f0654e20314"], sunglasses: ["Polarised Sunglasses", "1572635196237-14b3f281503f"] };
+  for (const [model, [name, old]] of Object.entries(before)) {
+    const p = PRODUCTS.find((x) => x.name === name);
+    await q("update eshop.products set image=$1, model=$2, description=$3, features=$4 where name=$5 and image=$6",
+      [p.image, model, p.description, p.features, name, photo(old)]);
+    await q("update eshop.products set model='' where name=$1 and model=$2 and image <> $3", [name, model, p.image]);
+  }
+  // Photos in the first catalogue that did not show the product, or showed another company's brand.
+  for (const [name, old] of [["Ice Skates", "1515703407324-5f753afd8be8"], ["Car Phone Holder", "1449965408869-eaa3f722e40d"], ["Bluetooth Speaker", "1608043152269-423dbba4e7e1"],
+    ["Travel Backpack 40L", "1553062407-98eeb64c6a62"], ["Coffee Maker Pro", "1608354580875-30bd4168b351"],
+    ["Phone Lens Kit", "1516035069371-29a1b244cc32"], ["Resistance Bands Set", "1517836357463-d25dfeac3438"], ["Laptop Stand", "1623251606108-512c7c4a3507"], ["Wi-Fi Range Extender", "1606904825846-647eb07f5be2"]]) {
+    const p = PRODUCTS.find((x) => x.name === name);
+    await q("update eshop.products set image=$1, description=$2, features=$3 where name=$4 and image=$5", [p.image, p.description, p.features, name, photo(old)]);
+  }
+  for (const p of PRODUCTS.filter((x) => x.image.startsWith("/products/") && !before[x.model])) {
+    const [found] = await q("select 1 as x from eshop.products where name=$1", [p.name]);
+    if (!found) await add(p);
+  }
+}
+
 // Creates or upgrades the schema. Safe to run on every cold start: the version check makes the
 // usual case one query, and an advisory lock stops two instances creating tables at once.
 export async function migrate(db) {
@@ -61,16 +88,16 @@ export async function migrate(db) {
     await q("create schema if not exists eshop");
     for (const statement of SCHEMA) await q(statement);
     const [{ n }] = await q("select count(*)::int as n from eshop.products");
+    const add = (p) => q(
+      `insert into eshop.products (name, price, original, category, badge, image, model, stock, tags, description, features)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
+      [p.name, p.price, p.original, p.category, p.badge, p.image, p.model, p.stock, p.tags, p.description, p.features]);
     if (!n) {
-      for (const p of PRODUCTS) {
-        await q(`insert into eshop.products (name, price, original, category, badge, image, model, stock, tags, description, features)
-                 values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
-          [p.name, p.price, p.original, p.category, p.badge, p.image, p.model, p.stock, p.tags, p.description, p.features]);
-      }
+      for (const p of PRODUCTS) await add(p);
       for (const [code, percent, first] of COUPONS) {
         await q("insert into eshop.coupons (code, percent, first_order) values ($1,$2,$3) on conflict do nothing", [code, percent, first]);
       }
-    }
+    } else await upgradeCatalogue(q, add);
     await q("insert into eshop.meta (id, version) values (1, $1) on conflict (id) do update set version=excluded.version", [SCHEMA_VERSION]);
   });
   return db;

@@ -2,6 +2,7 @@
 // and moves into the account at sign in.
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "./api.js";
+import { colourImage, pickColour } from "../server/options.js";
 
 const Ctx = createContext(null);
 export const useStore = () => useContext(Ctx);
@@ -82,29 +83,36 @@ export function StoreProvider({ children }) {
   const byId = useMemo(() => new Map((products || []).map((p) => [p.id, p])), [products]);
 
   // Bag lines joined to the current catalogue, so prices and photos are never stale.
-  const lines = useMemo(() => bag.map((i) => byId.has(i.id) && { ...i, product: byId.get(i.id) }).filter(Boolean), [bag, byId]);
+  const lines = useMemo(() => bag.map((i) => {
+    const p = byId.get(i.id);
+    if (!p) return null;
+    const option = pickColour(p.model, i.option);
+    return { ...i, option, product: { ...p, image: colourImage(p.image, p.model, option) } };
+  }).filter(Boolean), [bag, byId]);
 
-  const setItem = useCallback(async (id, quantity, later = false) => {
+  const setItem = useCallback(async (id, quantity, later = false, option) => {
     quantity = Math.max(0, Math.min(20, quantity));
     setBag((b) => {
       if (!quantity) return b.filter((i) => i.id !== id);
-      return b.some((i) => i.id === id) ? b.map((i) => (i.id === id ? { id, quantity, later } : i)) : [...b, { id, quantity, later }];
+      const keep = option ?? b.find((i) => i.id === id)?.option;
+      const line = { id, quantity, later, option: keep };
+      return b.some((i) => i.id === id) ? b.map((i) => (i.id === id ? line : i)) : [...b, line];
     });
     if (user) {
-      try { await api(`/bag/${id}`, { quantity, later }, "PUT"); }
+      try { await api(`/bag/${id}`, { quantity, later, option }, "PUT"); }
       catch (e) { toast(e.message, true); loadBag(); }
     }
   }, [user, toast, loadBag]);
 
-  const add = useCallback((id, qty = 1, quiet) => {
+  const add = useCallback((id, qty = 1, quiet, option) => {
     const p = byId.get(id);
     if (!p) return;
     if (p.stock < 1) return toast(`${p.name} is out of stock`, true);
     const have = bag.find((i) => i.id === id && !i.later)?.quantity || 0;
     const next = Math.min(20, p.stock, have + qty);
-    if (next === have) return toast(`You already have all we can send of ${p.name}`, true);
-    setItem(id, next);
-    if (!quiet) toast(`${p.name} added to your bag`);
+    if (next === have && !option) return toast(`You already have all we can send of ${p.name}`, true);
+    setItem(id, next, false, option);
+    if (!quiet) toast(`${p.name}${option ? ` in ${option}` : ""} added to your bag`);
   }, [bag, byId, setItem, toast]);
 
   const toggleWish = useCallback(async (id) => {

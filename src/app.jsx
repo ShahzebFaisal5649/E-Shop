@@ -4,7 +4,7 @@ import { api, CATEGORIES, money } from "./api.js";
 import { useStore } from "./store.jsx";
 import { Icon, Loading, useReveal } from "./ui.jsx";
 import Home from "./pages/home.jsx";
-import { Shop, Product, Compare, Wishlist } from "./pages/shop.jsx";
+import { Shop, Product, Compare, Wishlist, SharedList } from "./pages/shop.jsx";
 import { Bag, Checkout } from "./pages/checkout.jsx";
 import { SignIn, Register, Reset, Help, NotFound } from "./pages/other.jsx";
 import Account from "./pages/account.jsx";
@@ -34,7 +34,7 @@ function Palette({ onClose }) {
     ["Shop all products", "/shop"], ["Your bag", "/bag"], ["Wishlist", "/wishlist"], ["Compare products", "/compare"],
     ["Your orders", "/account/orders"], ["Help and contact", "/help"], ["Account settings", "/account/settings"],
     ...Object.entries(CATEGORIES).map(([k, v]) => [`${v} department`, `/shop?cat=${k}`]),
-    ...(user?.role === "admin" ? [["Store admin", "/admin"], ["Admin: orders", "/admin/orders"], ["Admin: products", "/admin/products"]] : []),
+    ...(user?.role === "admin" ? [["Store admin", "/admin"], ["Admin: orders", "/admin/orders"], ["Admin: deliveries", "/admin/deliveries"], ["Admin: inventory", "/admin/inventory"], ["Admin: questions", "/admin/questions"], ["Admin: products", "/admin/products"]] : []),
   ];
   const text = q.trim().toLowerCase();
   const found = [
@@ -85,7 +85,7 @@ export default function App() {
   const section = pathname.split("/")[1];
   const ref = useReveal(section);
 
-  useEffect(() => { window.scrollTo(0, 0); setMenu(false); }, [pathname]);
+  useEffect(() => { window.scrollTo({ top: 0, behavior: "instant" }); setMenu(false); }, [pathname]);
   useEffect(() => {
     const key = (e) => {
       const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);
@@ -135,6 +135,7 @@ export default function App() {
               <Route path="/product/:id" element={<Product />} />
               <Route path="/compare" element={<Compare />} />
               <Route path="/wishlist" element={<Wishlist />} />
+              <Route path="/shared/:token" element={<SharedList />} />
               <Route path="/bag" element={<Bag />} />
               <Route path="/checkout" element={<Checkout />} />
               <Route path="/signin" element={<SignIn />} />
@@ -153,7 +154,7 @@ export default function App() {
           <div><p className="logo">E-Shop</p><p>Electronics, clothing, home, sport and beauty, delivered to your door and paid for when it arrives.</p></div>
           <div><h2>Shop</h2><Link to="/shop">All products</Link>{Object.entries(CATEGORIES).map(([k, v]) => <Link key={k} to={`/shop?cat=${k}`}>{v}</Link>)}</div>
           <div><h2>Your account</h2>{user ? <Link to="/account">Overview</Link> : <><Link to="/signin">Sign in</Link><Link to="/register">Create account</Link></>}<Link to="/bag">Bag</Link><Link to="/wishlist">Wishlist</Link><Link to="/account/orders">Orders</Link></div>
-          <div><h2>Help</h2><Link to="/help">Contact</Link><Link to="/help#faq">Delivery and returns</Link><Link to="/help#privacy">Privacy and terms</Link><Link to="/compare">Compare products</Link></div>
+          <div><h2>Help</h2><Link to="/help">Contact</Link><Link to="/help#faq">Delivery and returns</Link><Link to="/help#privacy">Privacy and terms</Link><Link to="/help#credits">Photo and 3D credits</Link><Link to="/compare">Compare products</Link></div>
         </div>
       </footer>
       <CompareBar />

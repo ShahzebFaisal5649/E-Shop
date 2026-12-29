@@ -59,6 +59,10 @@ function QuickView({ product: p, onClose }) {
     </dialog>, document.body);
 }
 
+const Dots = ({ colours }) => (
+  <p className="dots">{colours.map((c) => <i key={c.name} style={{ background: c.hex }} />)}<span>{colours.length} colours</span></p>
+);
+
 export function ProductCard({ product: p, index = 0 }) {
   const { add, wishlist, toggleWish, compare, toggleCompare } = useStore();
   const [peek, setPeek] = useState(false);
@@ -67,13 +71,14 @@ export function ProductCard({ product: p, index = 0 }) {
     <article className="card reveal" style={{ "--i": index % 4 }}>
       <div className="shot">
         <Link to={`/product/${p.id}`} tabIndex={-1} aria-hidden="true"><img src={p.image} alt="" loading="lazy" width="800" height="650" /></Link>
-        {off ? <span className="tag sale">-{off}%</span> : p.badge && <span className="tag">{p.badge}</span>}
+        {off ? <span className="tag sale">{off}% off</span> : p.badge && <span className="tag">{p.badge}</span>}
         <button className="icon-btn save" aria-pressed={wishlist.includes(p.id)} aria-label={`Save ${p.name}`} onClick={() => toggleWish(p.id)}><Icon name="heart" /></button>
         <button className="icon-btn save eye" aria-label={`Quick view ${p.name}`} title="Quick view" onClick={() => setPeek(true)}><Icon name="eye" /></button>
         <button className="quick" disabled={p.stock < 1} onClick={() => add(p.id)}>{p.stock < 1 ? "Out of stock" : "Add to bag"}</button>
       </div>
       <p className="kicker">{CATEGORIES[p.category]}</p>
       <h3><Link to={`/product/${p.id}`}>{p.name}</Link></h3>
+      {p.colours.length > 0 && <Dots colours={p.colours} />}
       <p className="desc">{p.description}</p>
       <Rating product={p} />
       <div className="card-foot">
@@ -185,3 +190,48 @@ export function useReveal(key) {
 }
 
 export const useTitle = (title) => useEffect(() => { document.title = title ? `${title} | E-Shop` : "E-Shop | Electronics, clothing and home goods"; }, [title]);
+
+// Colour choice as real buttons, each naming its colour.
+export const Swatches = ({ colours, value, onPick }) => (
+  <div className="swatches" role="radiogroup" aria-label="Colour">
+    {colours.map((c) => (
+      <button key={c.name} type="button" role="radio" aria-checked={c.name === value} onClick={() => onPick(c.name)}>
+        <i style={{ background: c.hex }} />{c.name}
+      </button>
+    ))}
+  </div>
+);
+
+export const dayName = (date) => new Date(`${date}T12:00:00`).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
+
+// Pick a delivery day, then a time window. Full windows cannot be chosen.
+export function SlotPicker({ method, value, onChange }) {
+  const q = useLoad(`/delivery?method=${method}`);
+  useEffect(() => {
+    if (!q.data) return;
+    const ok = q.data.days.find((d) => d.date === value.date)?.slots.some((s) => s.slot === value.slot && s.left);
+    if (ok) return;
+    const first = q.data.days.find((d) => d.slots.some((s) => s.left));
+    onChange(first ? { date: first.date, slot: first.slots.find((s) => s.left).slot } : { date: "", slot: "" });
+  }, [q.data]); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <Load q={q}>{({ days }) => (
+      <div className="slots">
+        <div className="days" role="radiogroup" aria-label="Delivery day">
+          {days.map((d) => {
+            const full = !d.slots.some((s) => s.left);
+            return <button key={d.date} type="button" role="radio" aria-checked={d.date === value.date} disabled={full}
+              onClick={() => onChange({ date: d.date, slot: d.slots.find((s) => s.left).slot })}>{dayName(d.date)}</button>;
+          })}
+        </div>
+        <div className="times" role="radiogroup" aria-label="Delivery time">
+          {(days.find((d) => d.date === value.date)?.slots || []).map((s) => (
+            <button key={s.slot} type="button" role="radio" aria-checked={s.slot === value.slot} disabled={!s.left} onClick={() => onChange({ date: value.date, slot: s.slot })}>
+              {s.slot}<small>{s.left ? (s.left <= 3 ? `${s.left} places left` : "Available") : "Full"}</small>
+            </button>
+          ))}
+        </div>
+      </div>
+    )}</Load>
+  );
+}

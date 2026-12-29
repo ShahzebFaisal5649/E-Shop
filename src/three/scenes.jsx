@@ -1,191 +1,318 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
-import { createStage, turnable } from "./stage.js";
-import { MODELS, box, cyl, house, parcel, van } from "./models.js";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { coloursFor } from "../../server/options.js";
+import { contactShadow, createStage, disposeTree, hasModel, loadModel, texture, turnable } from "./studio.js";
 
-// Draws nothing but the fallback when WebGL is missing.
+// Draws nothing but the fallback when WebGL is missing or a model cannot be read.
 function useScene(build, deps) {
   const ref = useRef(null);
-  const [failed, setFailed] = useState(false);
+  const [state, setState] = useState("loading");
   useEffect(() => {
-    let cleanup;
-    try { cleanup = build(ref.current); } catch (e) { console.warn("3D view unavailable:", e.message); setFailed(true); }
-    return () => cleanup?.();
+    let cleanup, live = true;
+    setState("loading");
+    // Models and lighting are only fetched once the view is about to be seen.
+    const watch = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      watch.disconnect();
+      try { cleanup = build(ref.current, (s) => live && setState(s)); }
+      catch (e) { console.warn("3D view unavailable:", e.message); setState("failed"); }
+    }, { rootMargin: "250px" });
+    watch.observe(ref.current);
+    return () => { live = false; watch.disconnect(); cleanup?.(); };
   }, deps); // eslint-disable-line react-hooks/exhaustive-deps
-  return [ref, failed];
+  return [ref, state];
 }
 
-const floor = (scene, size = 40) => {
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.ShadowMaterial({ opacity: 0.18 }));
-  m.rotation.x = -Math.PI / 2; m.receiveShadow = true; scene.add(m);
-};
-const ease = (from, to, dt, still) => (still ? to : from + (to - from) * Math.min(1, dt * 4));
+const ease = (from, to, dt, still, speed = 5) => (still ? to : from + (to - from) * Math.min(1, dt * speed));
 
-// The home page showroom: products on plinths around a turntable. The camera travels to the chosen one.
-export function Showroom({ models, active, onPick, fallback }) {
-  const state = useRef({ active, yaw: 0, onPick });
-  state.current.onPick = onPick;
-  const [ref, failed] = useScene((el) => {
-    const n = models.length, radius = 4.6, slot = (Math.PI * 2) / n;
-    const ring = new THREE.Group(), items = [];
-    let spin = -active * slot, distance = 12, lift = 0;
-    const stage = createStage(el, {
-      fov: 30,
-      onResize: (camera) => { distance = camera.aspect < 1 ? 14.5 : 11.2; },
+function sunlight(scene, size = 5) {
+  const sun = new THREE.DirectionalLight(0xfff0dd, 1.5);
+  sun.position.set(-4, 7, 4.5);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024);
+  sun.shadow.normalBias = 0.02;
+  Object.assign(sun.shadow.camera, { left: -size, right: size, top: size, bottom: -size });
+  scene.add(sun);
+}
+
+const oak = (repeat, roughness = 1) => new THREE.MeshStandardMaterial({
+  map: texture("/textures/oak_diff.jpg", { repeat, color: true }),
+  normalMap: texture("/textures/oak_nor.jpg", { repeat }),
+  roughnessMap: texture("/textures/oak_rough.jpg", { repeat }), roughness,
+});
+
+// A round oak display table with its top at y = 0.
+function table(scene, radius = 2.1) {
+  const top = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, 0.2, 96), [oak([6, 0.25]), oak([1.6, 1.6], 0.9), oak([1.6, 1.6])]);
+  top.position.y = -0.1;
+  top.receiveShadow = top.castShadow = true;
+  scene.add(top);
+  return top;
+}
+
+const colourIndex = (model, name) => coloursFor(model).find((c) => c.name === name)?.variant;
+async function paint(object, model, name) {
+  const index = colourIndex(model, name);
+  if (index !== undefined) await object.userData.setVariant(index);
+}
+
+// The home page still life: one product at a time on an oak table, turning gently.
+export function Showroom({ items, active, fallback }) {
+  const view = useRef({ active, yaw: 0 });
+  const [ref, state] = useScene((el, report) => {
+    const cache = new Map(), pending = new Map();
+    let shown = null, next = null, t = 1, stage, shadow;
+    stage = createStage(el, {
+      fov: 24,
+      onResize: (camera) => {
+        const tan = Math.tan((camera.fov * Math.PI) / 360);
+        const d = Math.max(4.5 / (2 * tan), 4.8 / (2 * tan * camera.aspect));
+        camera.position.set(0, 1 + d * 0.3, d * 0.96);
+        camera.lookAt(0, 1, 0);
+      },
       onFrame: ({ dt, time, still }) => {
-        const s = state.current;
-        const goal = -s.active * slot;
-        const turns = Math.round((spin - goal) / (Math.PI * 2));
-        spin = ease(spin, goal + turns * Math.PI * 2, dt, still);
-        lift = ease(lift, Math.min(1, Math.max(0, scrollY / 600)), dt, still);
-        ring.rotation.y = spin;
-        items.forEach((item, i) => {
-          const on = i === s.active;
-          item.model.scale.setScalar(ease(item.model.scale.x, on ? 1 : 0.62, dt, still));
-          item.model.rotation.y = on ? s.yaw + (still ? -0.35 : Math.sin(time * 0.5) * 0.45) : ease(item.model.rotation.y, 0, dt, still);
-          item.model.position.y = item.top + (on && !still ? 0.12 + Math.sin(time * 1.6) * 0.06 : 0);
-          item.model.userData.tick?.({ time });
-        });
-        stage.camera.position.set(0, 4.7 + lift * 2.2, radius + distance);
-        stage.camera.lookAt(0, 1.6 - lift * 0.4, radius * 0.55);
+        const v = view.current, item = items[v.active];
+        const wanted = cache.get(item.id);
+        if (wanted && wanted !== shown && next !== wanted) { next = wanted; t = still || !shown ? 1 : 0; }
+        if (next) {
+          // The old product leaves to one side as the new one arrives from the other.
+          t = Math.min(1, t + dt * 1.9);
+          const k = 1 - (1 - t) ** 3;
+          next.visible = true;
+          next.position.x = (1 - k) * 1.6; next.scale.setScalar(0.75 + 0.25 * k);
+          if (shown) { shown.position.x = -k * 2.4; shown.scale.setScalar(1 - k); }
+          if (t >= 1) { if (shown) shown.visible = false; shown = next; next = null; }
+        }
+        const current = next || shown;
+        if (current) current.rotation.y = v.yaw + (still ? 0 : Math.sin(time * 0.35) * 0.5);
+        if (current) shadow.update([tabletop]);
       },
     });
-    const plinth = new THREE.MeshStandardMaterial({ color: 0xe7e0d2, roughness: 0.75 });
-    const trim = new THREE.MeshStandardMaterial({ color: 0xb8430f, roughness: 0.4 });
-    models.forEach((name, i) => {
-      const spot = new THREE.Group(), a = i * slot;
-      spot.position.set(Math.sin(a) * radius, 0, Math.cos(a) * radius);
-      spot.rotation.y = a;
-      const top = i % 2 ? 0.55 : 0.35;
-      cyl(spot, 1.45, 1.45, top, plinth, 0, top / 2, 0, 72);
-      cyl(spot, 1.47, 1.47, 0.05, trim, 0, top - 0.08, 0, 72);
-      const model = MODELS[name]();
-      model.position.y = top;
-      model.userData.index = i;
-      spot.add(model); ring.add(spot);
-      items.push({ model, top });
-    });
-    stage.scene.add(ring);
-    floor(stage.scene);
-    turnable(stage.canvas, (dx) => { state.current.yaw += dx; stage.wake(); }, "3D showroom. Drag or use the arrow keys to turn the product.");
-    // A click without a drag picks another plinth.
-    let down = 0;
-    const ray = new THREE.Raycaster();
-    stage.canvas.addEventListener("pointerdown", (e) => { down = e.clientX; });
-    stage.canvas.addEventListener("pointerup", (e) => {
-      if (Math.abs(e.clientX - down) > 6) return;
-      const r = stage.canvas.getBoundingClientRect();
-      ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), stage.camera);
-      let hit = ray.intersectObjects(ring.children, true)[0]?.object;
-      while (hit && hit.userData.index === undefined) hit = hit.parent;
-      if (hit) state.current.onPick(hit.userData.index);
-    });
-    state.current.wake = stage.wake;
-    return () => stage.dispose();
-  }, [models.join()]);
-  useEffect(() => { state.current.active = active; state.current.yaw = 0; state.current.wake?.(); }, [active]);
-  return <div className="canvas" ref={ref}>{failed && fallback}</div>;
-}
+    const tabletop = table(stage.scene);
+    sunlight(stage.scene);
+    shadow = contactShadow(stage.renderer, stage.scene, { width: 4.5, height: 1.2, blur: 2.4, opacity: 0.6 });
+    turnable(stage.canvas, (dx) => { view.current.yaw += dx; stage.wake(); }, "3D view of the featured product. Drag or use the arrow keys to turn it.");
 
-export function ProductViewer({ model, fallback }) {
-  const view = useRef({ yaw: -0.5, pitch: 0.25, zoom: 1 });
-  const [ref, failed] = useScene((el) => {
-    let distance = 9.5, object;
-    const stage = createStage(el, {
-      onResize: (camera) => { distance = camera.aspect < 0.9 ? 12 : 9.5; },
-      onFrame: ({ time, dt, still }) => {
-        const v = view.current;
-        object.rotation.y = v.yaw;
-        const d = distance * v.zoom;
-        stage.camera.position.set(0, 1.3 + Math.sin(v.pitch) * d, Math.cos(v.pitch) * d);
-        stage.camera.lookAt(0, 1.3, 0);
-        if (!v.held && !still) v.yaw += dt * 0.25;
-        object.userData.tick?.({ time });
-      },
-    });
-    object = MODELS[model]();
-    stage.scene.add(object);
-    floor(stage.scene);
-    turnable(stage.canvas, (dx, dy) => {
-      const v = view.current;
-      v.yaw += dx; v.pitch = Math.max(-0.1, Math.min(1.2, v.pitch + dy)); v.held = true; stage.wake();
-    }, "3D view of the product. Drag or use the arrow keys to turn it.");
-    view.current.wake = stage.wake;
-    return () => stage.dispose();
-  }, [model]);
-  const set = (next) => { Object.assign(view.current, next, { held: true }); view.current.wake?.(); };
-  if (failed) return fallback;
+    view.current.load = async (index) => {
+      const item = items[index];
+      // The request is remembered, so two calls for the same product add it once.
+      if (!pending.has(item.id)) {
+        pending.set(item.id, loadModel(item.model).then((model) => {
+          model.visible = false;
+          cache.set(item.id, model);
+          stage.scene.add(model);
+        }));
+      }
+      await pending.get(item.id);
+      stage.wake();
+    };
+    Promise.all([stage.lit, view.current.load(view.current.active)])
+      .then(() => { stage.start(); report("ready"); })
+      .catch((e) => { console.warn("3D view unavailable:", e.message); report("failed"); });
+    return () => { shadow.dispose(); stage.dispose(); };
+  }, [items.map((i) => i.id).join()]);
+
+  useEffect(() => {
+    view.current.active = active; view.current.yaw = 0;
+    view.current.load?.(active).catch(() => {});
+  }, [active]);
+
   return (
-    <div className="viewer">
-      <div className="canvas" ref={ref} />
-      <div className="views">
-        <button onClick={() => set({ yaw: 0, pitch: 0.1 })}>Front</button>
-        <button onClick={() => set({ yaw: -Math.PI / 2, pitch: 0.2 })}>Side</button>
-        <button onClick={() => set({ yaw: 0, pitch: 1.2 })}>Top</button>
-        <button onClick={() => set({ zoom: view.current.zoom < 1 ? 1 : 0.7 })}>Zoom</button>
-      </div>
-      <p className="hint">3D illustration. Drag to turn. The photo shows the real finish.</p>
+    <div className="canvas stage" ref={ref}>
+      {state === "loading" && <div className="loading" role="status"><span />Setting up the display</div>}
+      {state === "failed" && fallback}
     </div>
   );
 }
 
-const STOPS = { placed: 0, packed: 0.14, shipped: 0.55, delivered: 1 };
-
-// A parcel's trip from the stockroom to the door, at whichever stage the order has reached.
-export function Journey({ status = "placed" }) {
-  const target = useRef(status);
-  const wake = useRef(null);
-  const [ref, failed] = useScene((el) => {
-    let t = 0, wide = true, camX = -4;
-    const curve = new THREE.CatmullRomCurve3([[-6.2, 0, 1], [-3, 0, 1.6], [0, 0, 0.4], [3, 0, 1.4], [5.6, 0, 1]].map((p) => new THREE.Vector3(...p)));
-    const truck = van(), drop = parcel(), packing = parcel();
+export function ProductViewer({ model, colour, fallback }) {
+  const view = useRef({ yaw: 0, pitch: 0.28, zoom: 1, colour });
+  const [ref, state] = useScene((el, report) => {
+    let distance = 10, object, shadow, height = 2;
     const stage = createStage(el, {
-      onResize: (camera) => { wide = camera.aspect > 1.6; },
-      onFrame: ({ dt, time, still }) => {
-        const s = target.current, goal = STOPS[s] ?? 0;
-        const before = t;
-        t = ease(t, Math.min(0.9, goal), still ? 1 : dt * 0.4, still);
-        const p = curve.getPoint(t), dir = curve.getTangent(t);
-        truck.position.copy(p);
-        truck.rotation.y = Math.atan2(-dir.z, dir.x);
-        truck.userData.wheels.forEach((w) => { w.rotation.z -= (t - before) * 40; });
-        truck.position.y = !still && s === "shipped" ? Math.abs(Math.sin(time * 9)) * 0.03 : 0;
-        packing.visible = s === "placed" || s === "packed";
-        packing.position.y = s === "placed" && !still ? 0.5 + Math.sin(time * 2) * 0.15 : 0;
-        packing.rotation.y = s === "placed" && !still ? time * 0.6 : 0.3;
-        drop.visible = s === "delivered";
-        camX = ease(camX, wide ? 0 : p.x * 0.75, dt * 0.6, still);
-        const far = wide ? 0.8 : 1.12;
-        stage.camera.position.set(camX + (still ? 0 : Math.sin(time * 0.2) * 0.6), 6.2 * far, 14 * far);
-        stage.camera.lookAt(camX, 0.5, 0);
+      fov: 24,
+      onResize: (camera) => {
+        const tan = Math.tan((camera.fov * Math.PI) / 360);
+        distance = Math.max(4.2 / (2 * tan), 4.4 / (2 * tan * camera.aspect));
+      },
+      onFrame: ({ dt, still }) => {
+        const v = view.current;
+        object.rotation.y = v.yaw;
+        v.near = ease(v.near ?? v.zoom, v.zoom, dt, still);
+        const d = distance * v.near, mid = height * 0.48;
+        stage.camera.position.set(0, mid + Math.sin(v.pitch) * d, Math.cos(v.pitch) * d);
+        stage.camera.lookAt(0, mid, 0);
+        if (!v.held && !still) v.yaw += dt * 0.25;
+        shadow.update([floor]);
       },
     });
-    const road = new THREE.MeshStandardMaterial({ color: 0x3a3d40, roughness: 0.9 });
-    const paint = new THREE.MeshStandardMaterial({ color: 0xf1ece2, roughness: 0.6 });
-    for (let i = 0; i <= 90; i++) {
-      const p = curve.getPoint(i / 90), d = curve.getTangent(i / 90);
-      const piece = box(stage.scene, 0.22, 0.04, 1.5, road, p.x, 0.02, p.z, 0.01);
-      piece.rotation.y = Math.atan2(-d.z, d.x); piece.castShadow = false;
-      if (i % 6 === 0) box(stage.scene, 0.34, 0.02, 0.07, paint, p.x, 0.05, p.z, 0.005).rotation.y = piece.rotation.y;
-    }
-    const depot = house(0x2f4a40, 0xd9d2c3); depot.scale.set(1.5, 1.15, 1); depot.position.set(-5.4, 0, -1.4);
-    const home = house(); home.position.set(5.6, 0, -0.9);
-    packing.position.set(-3.6, 0, -0.5); packing.scale.setScalar(0.8);
-    drop.position.set(5.9, 0, 0.1); drop.scale.setScalar(0.65);
-    const leaf = new THREE.MeshStandardMaterial({ color: 0x4c6b50, roughness: 0.9 });
-    const trunk = new THREE.MeshStandardMaterial({ color: 0x6b4a32, roughness: 0.9 });
-    for (const [x, z, s] of [[-2, -1.6, 1], [-0.9, -2.3, 0.75], [1.7, -1.4, 0.9], [3.4, -2, 1.15], [-4, 3.1, 0.7], [2, 3.2, 0.6]]) {
-      const tree = new THREE.Group(); tree.position.set(x, 0, z); tree.scale.setScalar(s);
-      cyl(tree, 0.09, 0.12, 0.6, trunk, 0, 0.3, 0, 8);
-      cyl(tree, 0, 0.6, 1.3, leaf, 0, 1.15, 0, 9);
-      stage.scene.add(tree);
-    }
-    stage.scene.add(truck, depot, home, packing, drop);
-    floor(stage.scene);
-    wake.current = stage.wake;
-    return () => stage.dispose();
-  }, []);
-  useEffect(() => { target.current = status; wake.current?.(); }, [status]);
-  if (failed) return null;
-  return <div className="canvas journey" ref={ref} role="img" aria-label={`Delivery route, order ${status}`} />;
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 30).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: 0.13 }));
+    floor.receiveShadow = true;
+    stage.scene.add(floor);
+    sunlight(stage.scene);
+    shadow = contactShadow(stage.renderer, stage.scene, { width: 5, height: 1.1, blur: 2.6 });
+    turnable(stage.canvas, (dx, dy) => {
+      const v = view.current;
+      v.yaw += dx; v.pitch = Math.max(0, Math.min(1.25, v.pitch + dy)); v.held = true; stage.wake();
+    }, "3D view of the product. Drag or use the arrow keys to turn it.");
+    Promise.all([stage.lit, loadModel(model)]).then(async ([, loaded]) => {
+      object = loaded; height = loaded.userData.height;
+      await paint(object, model, view.current.colour);
+      stage.scene.add(object);
+      view.current.object = object;
+      stage.start(); report("ready");
+    }).catch((e) => { console.warn("3D view unavailable:", e.message); report("failed"); });
+    view.current.wake = stage.wake;
+    return () => { view.current.object = null; shadow.dispose(); stage.dispose(); };
+  }, [model]);
+
+  useEffect(() => {
+    view.current.colour = colour;
+    if (view.current.object) paint(view.current.object, model, colour).then(() => view.current.wake?.());
+  }, [colour, model]);
+
+  const set = (next) => { Object.assign(view.current, next, { held: true }); view.current.wake?.(); };
+  if (state === "failed") return fallback;
+  return (
+    <div className="viewer">
+      <div className="canvas" ref={ref}>{state === "loading" && <div className="loading" role="status"><span />Loading the 3D model</div>}</div>
+      <div className="views">
+        <button onClick={() => set({ yaw: 0, pitch: 0.12 })}>Front</button>
+        <button onClick={() => set({ yaw: -Math.PI / 2, pitch: 0.2 })}>Side</button>
+        <button onClick={() => set({ yaw: Math.PI, pitch: 0.2 })}>Back</button>
+        <button onClick={() => set({ yaw: 0, pitch: 1.2 })}>Top</button>
+        <button onClick={() => set({ zoom: view.current.zoom < 1 ? 1 : 0.65 })}>Zoom</button>
+      </div>
+      <p className="hint">Drag to turn. The product photo is rendered from this same model.</p>
+    </div>
+  );
+}
+
+// The shipping label stuck to the top of the parcel.
+function label(number, stamp) {
+  const c = document.createElement("canvas");
+  c.width = 512; c.height = 320;
+  const g = c.getContext("2d");
+  g.fillStyle = "#fbf9f4"; g.fillRect(0, 0, 512, 320);
+  g.fillStyle = "#2a1d16"; g.font = "700 54px system-ui, sans-serif"; g.fillText("E-Shop", 34, 72);
+  g.font = "500 26px system-ui, sans-serif"; g.fillText("Cash on delivery", 34, 112);
+  g.fillRect(34, 134, 444, 3);
+  g.font = "700 46px ui-monospace, monospace"; g.fillText(number || "ES-000000", 34, 196);
+  let x = 34;
+  for (let i = 0; x < 474; i++) { const w = 2 + ((i * 7 + (number || "").length) % 4) * 2; g.fillRect(x, 222, w, 66); x += w + 4; }
+  if (stamp) {
+    g.save(); g.translate(330, 100); g.rotate(-0.18);
+    g.strokeStyle = g.fillStyle = "#1f5c3f"; g.lineWidth = 6; g.strokeRect(-130, -40, 260, 72);
+    g.font = "800 42px system-ui, sans-serif"; g.textAlign = "center"; g.fillText(stamp, 0, 12);
+    g.restore();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  return t;
+}
+
+// A woven coir doormat, drawn as fibres.
+function coir() {
+  const c = document.createElement("canvas");
+  c.width = c.height = 512;
+  const g = c.getContext("2d");
+  g.fillStyle = "#6b4c2c"; g.fillRect(0, 0, 512, 512);
+  let seed = 7;
+  const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 26000; i++) {
+    g.strokeStyle = ["#8a6638", "#4d341d", "#a27b47", "#5d4126"][i % 4];
+    const x = rand() * 512, y = rand() * 512;
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x + (rand() - 0.5) * 9, y + rand() * 7); g.stroke();
+  }
+  g.strokeStyle = "#2f2012"; g.lineWidth = 14; g.strokeRect(34, 34, 444, 444);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+const STAGE = { placed: 0, packed: 1, shipped: 2, delivered: 3 };
+
+// Each entry of `models` is a model name, or "name:Colour" for the colour that was ordered.
+// An order's parcel on a wooden table: the goods wait beside it, go in, get labelled, travel and arrive.
+export function Journey({ status = "placed", number = "", models = [] }) {
+  const target = useRef(status);
+  const api = useRef({});
+  const wanted = models.filter((m) => hasModel(m.split(":")[0])).slice(0, 3);
+  const [ref, state] = useScene((el, report) => {
+    let stage, shadow, box, packed = STAGE[target.current] ? 1 : 0, drift = 0;
+    const goods = [];
+    const floor = new THREE.Mesh(new RoundedBoxGeometry(8.2, 0.3, 4.4, 3, 0.07), oak([2.2, 1.2], 0.9));
+    floor.position.y = -0.15; floor.receiveShadow = true;
+    const mat = new THREE.Mesh(new RoundedBoxGeometry(4.2, 0.09, 3, 2, 0.04), new THREE.MeshStandardMaterial({ map: coir(), roughness: 1 }));
+    mat.position.set(0, 0.03, 0.15); mat.receiveShadow = true;
+    const parcel = new THREE.Group();
+    const sticker = new THREE.Mesh(new THREE.PlaneGeometry(1.25, 0.78).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ roughness: 0.7, polygonOffset: true, polygonOffsetFactor: -2 }));
+    stage = createStage(el, {
+      fov: 22,
+      onResize: (camera) => {
+        const tan = Math.tan((camera.fov * Math.PI) / 360);
+        api.current.distance = Math.max(4.4 / (2 * tan), 9 / (2 * tan * camera.aspect));
+      },
+      onFrame: ({ dt, time, still }) => {
+        const at = STAGE[target.current] ?? 0;
+        packed = ease(packed, at ? 1 : 0, dt, still, 2.6);
+        goods.forEach((g, i) => {
+          const [x, z] = [[-2.6, 0.3], [2.6, 0.3], [-1, -1.4]][i];
+          g.position.set(x * (1 - packed), Math.sin(packed * Math.PI) * 1.6, z * (1 - packed));
+          g.scale.setScalar(g.userData.fit * Math.max(0.001, 1 - packed * packed));
+          g.visible = packed < 0.98;
+        });
+        sticker.visible = packed > 0.6 && at > 0;
+        mat.visible = at === 3;
+        drift = ease(drift, at === 2 ? 1 : 0, dt, still, 2);
+        parcel.position.set(still ? 0 : Math.sin(time * 0.7) * 1.1 * drift, at === 3 ? 0.075 : 0, 0);
+        parcel.rotation.z = still ? 0 : Math.sin(time * 5.5) * 0.008 * drift;
+        const d = api.current.distance || 14, lift = at === 3 ? 0.5 : at === 2 ? 0.36 : 0.46;
+        api.current.lift = ease(api.current.lift ?? lift, lift, dt, still, 2);
+        const sway = still ? 0 : Math.sin(time * 0.25) * 0.08;
+        stage.camera.position.set(Math.sin(sway) * d, 0.7 + Math.sin(api.current.lift) * d, Math.cos(sway) * Math.cos(api.current.lift) * d);
+        stage.camera.lookAt(0, 0.45, 0);
+        shadow.update([floor, mat]);
+      },
+    });
+    stage.scene.add(floor, mat, parcel);
+    sunlight(stage.scene, 6);
+    shadow = contactShadow(stage.renderer, stage.scene, { width: 9, height: 0.9, blur: 1.5, opacity: 0.6 });
+    shadow.group.position.y = 0.005;
+
+    const setLabel = () => {
+      sticker.material.map?.dispose();
+      sticker.material.map = label(number, target.current === "delivered" ? "DELIVERED" : "");
+      sticker.material.needsUpdate = true;
+    };
+    api.current.update = () => { setLabel(); stage.wake(); };
+    Promise.all([stage.lit, loadModel("parcel"), ...wanted.map(async (spec) => {
+      const [model, colour] = spec.split(":");
+      const object = await loadModel(model);
+      await paint(object, model, colour);
+      return object;
+    })]).then(([, loaded, ...items]) => {
+      box = loaded;
+      parcel.add(box);
+      // Stick the label where the top of the box really is.
+      box.updateMatrixWorld(true);
+      const hit = new THREE.Raycaster(new THREE.Vector3(0.1, 5, 0.1), new THREE.Vector3(0, -1, 0)).intersectObject(box, true)[0];
+      sticker.position.set(0.1, (hit?.point.y ?? box.userData.height) + 0.012, 0.1);
+      sticker.rotation.y = 0.5;
+      parcel.add(sticker);
+      setLabel();
+      items.forEach((g) => { g.userData.fit = 0.62; goods.push(g); stage.scene.add(g); });
+      stage.start(); report("ready");
+    }).catch((e) => { console.warn("3D view unavailable:", e.message); report("failed"); });
+    return () => { shadow.dispose(); disposeTree(sticker); stage.dispose(); };
+  }, [number, wanted.join()]);
+
+  useEffect(() => { target.current = status; api.current.update?.(); }, [status]);
+  if (state === "failed") return null;
+  return (
+    <div className="canvas journey" ref={ref} role="img" aria-label={`The parcel for this order, ${status}`}>
+      {state === "loading" && <div className="loading" role="status"><span />Loading the parcel</div>}
+    </div>
+  );
 }

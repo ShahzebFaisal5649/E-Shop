@@ -1,6 +1,7 @@
 // Catalogue, bag, wishlist, reviews and the contact form.
 import { fail, notifyAdmins, rateLimit, v } from "../lib.js";
 import { totals, METHODS } from "../pricing.js";
+import { coloursFor, pickColour } from "../options.js";
 
 export const PRODUCT_SELECT = `
   select p.*,
@@ -12,7 +13,7 @@ export const PRODUCT_SELECT = `
 
 export const publicProduct = (p) => ({
   id: p.id, name: p.name, price: p.price, original: p.original, category: p.category, badge: p.badge, image: p.image,
-  description: p.description, tags: p.tags, features: p.features ? p.features.split("\n") : [], model: p.model,
+  description: p.description, tags: p.tags, features: p.features ? p.features.split("\n") : [], model: p.model, colours: coloursFor(p.model),
   stock: p.stock, active: p.active, rating: Number(p.rating || 0), reviews: p.reviews || 0, sold: p.sold || 0, createdAt: p.created_at,
 });
 
@@ -33,7 +34,7 @@ export async function findCoupon(q, code, userId, subtotal) {
 }
 
 const bagRows = (db, userId) => db.query(
-  "select product_id as id, quantity, later from eshop.cart_items where user_id=$1 order by added_at, product_id", [userId]);
+  "select product_id as id, quantity, later, option from eshop.cart_items where user_id=$1 order by added_at, product_id", [userId]);
 const wishRows = async (db, userId) =>
   (await db.query("select product_id as id from eshop.wishlist_items where user_id=$1 order by added_at desc, product_id", [userId])).map((r) => r.id);
 
@@ -82,11 +83,13 @@ export default [
     const quantity = v.int(body.quantity, "Quantity", 0, 20);
     if (!quantity) await db.query("delete from eshop.cart_items where user_id=$1 and product_id=$2", [me.id, id]);
     else {
-      await liveProduct(db, id);
+      const p = await liveProduct(db, id);
+      // A change of quantity keeps the colour already chosen.
+      const [had] = await db.query("select option from eshop.cart_items where user_id=$1 and product_id=$2", [me.id, id]);
       await db.query(
-        `insert into eshop.cart_items (user_id, product_id, quantity, later) values ($1,$2,$3,$4)
-         on conflict (user_id, product_id) do update set quantity=excluded.quantity, later=excluded.later`,
-        [me.id, id, quantity, !!body.later]);
+        `insert into eshop.cart_items (user_id, product_id, quantity, later, option) values ($1,$2,$3,$4,$5)
+         on conflict (user_id, product_id) do update set quantity=excluded.quantity, later=excluded.later, option=excluded.option`,
+        [me.id, id, quantity, !!body.later, pickColour(p.model, body.option ?? had?.option)]);
     }
     return { items: await bagRows(db, me.id) };
   }],
@@ -110,10 +113,12 @@ export default [
     for (const item of (Array.isArray(body.items) ? body.items : []).slice(0, 50)) {
       const id = Number(item?.id), quantity = Math.min(20, Math.max(1, Math.round(item?.quantity) || 1));
       if (!Number.isInteger(id)) continue;
+      const [p] = await db.query("select model from eshop.products where id=$1 and active", [id]);
+      if (!p) continue;
       await db.query(
-        `insert into eshop.cart_items (user_id, product_id, quantity, later)
-         select $1, id, $3, $4 from eshop.products where id=$2 and active on conflict (user_id, product_id) do nothing`,
-        [me.id, id, quantity, !!item.later]);
+        `insert into eshop.cart_items (user_id, product_id, quantity, later, option) values ($1,$2,$3,$4,$5)
+         on conflict (user_id, product_id) do nothing`,
+        [me.id, id, quantity, !!item.later, pickColour(p.model, item.option)]);
     }
     for (const raw of (Array.isArray(body.wishlist) ? body.wishlist : []).slice(0, 100)) {
       if (!Number.isInteger(Number(raw))) continue;

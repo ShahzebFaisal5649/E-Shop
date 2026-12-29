@@ -2,6 +2,7 @@ import test, { before, after } from "node:test";
 import assert from "node:assert/strict";
 import { handle } from "../server/app.js";
 import { connectPglite, ensureAdmin, migrate } from "../server/db.js";
+import { deliveryDays } from "../server/delivery.js";
 
 let db;
 before(async () => {
@@ -30,7 +31,7 @@ test("tables live in the eshop schema and none in public", async () => {
   assert.deepEqual(rows.map((r) => r.table_schema), ["eshop"]);
   assert.ok(rows[0].n >= 15);
   await migrate(db);
-  assert.equal((await guest("GET", "/products")).data.products.length, 20);
+  assert.equal((await guest("GET", "/products")).data.products.length, 34);
 });
 
 test("accounts: salted hash, duplicate refused, wrong password refused, session cookie is HttpOnly", async () => {
@@ -78,7 +79,7 @@ test("an order takes stock, empties the bag and is not duplicated", async () => 
   number = res.data.number;
   assert.equal((await ann("POST", "/orders", order)).data.number, number);
   assert.equal(await stock(10), before - 2);
-  assert.deepEqual((await ann("GET", "/bag")).data.items, [{ id: 5, quantity: 1, later: true }]);
+  assert.deepEqual((await ann("GET", "/bag")).data.items, [{ id: 5, quantity: 1, later: true, option: "" }]);
   assert.equal((await ann("GET", "/orders")).data.orders.length, 1);
   assert.equal((await ann("GET", "/addresses")).data.addresses.length, 1);
 });
@@ -182,4 +183,99 @@ test("production without a database fails clearly", async () => {
   process.env.NODE_ENV = saved.env || "test";
   if (saved.url) process.env.DATABASE_URL = saved.url;
   if (saved.pg) process.env.POSTGRES_URL = saved.pg;
+});
+
+test("colours are kept on the bag line and the order, and unknown ones fall back to the default", async () => {
+  const cat = client("n");
+  await cat("POST", "/register", { name: "Cat Colour", email: "cat@example.com", password: "cat-password-1" });
+  const sneaker = (await guest("GET", "/products")).data.products.find((p) => p.model === "sneaker");
+  assert.equal(sneaker.colours.length, 3);
+  await cat("PUT", `/bag/${sneaker.id}`, { quantity: 1, option: "Street" });
+  await cat("PUT", `/bag/${sneaker.id}`, { quantity: 2 });
+  assert.equal((await cat("GET", "/bag")).data.items[0].option, "Street");
+  await cat("PUT", `/bag/${sneaker.id}`, { quantity: 2, option: "<img>" });
+  assert.equal((await cat("GET", "/bag")).data.items[0].option, "Midnight");
+  await cat("PUT", `/bag/${sneaker.id}`, { quantity: 1, option: "Beach" });
+  const { days } = (await guest("GET", "/delivery")).data;
+  assert.equal((await cat("POST", "/orders", { ...home, method: "standard", key: "checkout-cat-0001", date: "2001-01-01", slot: days[0].slots[0].slot })).status, 400);
+  const res = await cat("POST", "/orders", { ...home, method: "standard", key: "checkout-cat-0002", date: days[1].date, slot: days[1].slots[2].slot });
+  assert.equal(res.status, 200);
+  const { order } = (await cat("GET", `/orders/${res.data.number}`)).data;
+  assert.equal(order.items[0].option, "Beach");
+  assert.equal(order.items[0].image, "/products/sneaker-1.jpg");
+  assert.equal(order.delivery_date, days[1].date);
+  // Rescheduling: only the owner, only a real window.
+  assert.equal((await bob("POST", `/orders/${res.data.number}/delivery`, { date: days[2].date, slot: days[2].slots[0].slot })).status, 401);
+  assert.equal((await cat("POST", `/orders/${res.data.number}/delivery`, { date: days[2].date, slot: "midnight" })).status, 400);
+  assert.equal((await cat("POST", `/orders/${res.data.number}/delivery`, { date: days[2].date, slot: days[2].slots[0].slot })).status, 200);
+  const run = (await admin("GET", `/admin/deliveries`)).data;
+  assert.ok(run.upcoming.some((u) => u.date === days[2].date));
+});
+
+test("a full delivery window is refused", async () => {
+  const days = deliveryDays("express").map((date) => ({ date }));
+  const slot = "09:00 to 12:00";
+  const [u] = await db.query("select id from eshop.users where role='admin'");
+  for (let i = 0; i < 8; i++) {
+    await db.query(`insert into eshop.orders (user_id, checkout_key, method, subtotal, discount, shipping, tax, total, name, email, phone, line, city, zip, country, delivery_date, delivery_slot)
+      values ($1,$2,'express',1,0,0,0,1,'x','x@example.com','123456','line','c','1','Other',$3,$4)`, [u.id, `fill-${i}-key`, days[0].date, slot]);
+  }
+  const dee = client("d");
+  await dee("POST", "/register", { name: "Dee Late", email: "dee@example.com", password: "dee-password-1" });
+  await dee("PUT", "/bag/1", { quantity: 1 });
+  assert.equal((await dee("POST", "/orders", { ...home, method: "express", key: "checkout-dee-0001", date: days[0].date, slot })).status, 409);
+});
+
+test("questions are private until answered, and only staff answer", async () => {
+  const eve = client("e");
+  await eve("POST", "/register", { name: "Eve Asker", email: "eve@example.com", password: "eve-password-1" });
+  assert.equal((await eve("POST", "/products/10/questions", { body: "Is the strap adjustable?" })).status, 200);
+  assert.equal((await guest("GET", "/products/10/questions")).data.questions.length, 0);
+  assert.equal((await eve("GET", "/products/10/questions")).data.questions.length, 1);
+  assert.equal((await eve("GET", "/admin/questions")).status, 403);
+  const [q] = (await admin("GET", "/admin/questions")).data.questions;
+  assert.equal((await admin("POST", `/admin/questions/${q.id}`, { answer: "Yes, it is." })).status, 200);
+  assert.equal((await guest("GET", "/products/10/questions")).data.questions[0].answer, "Yes, it is.");
+  assert.ok((await eve("GET", "/notifications")).data.notifications.some((n) => n.title === "Your question was answered"));
+});
+
+test("shared wishlists show saved products only, price drops are announced, sharing can stop", async () => {
+  const fay = client("f");
+  await fay("POST", "/register", { name: "Fay Saver", email: "fay@example.com", password: "fay-password-1" });
+  await fay("PUT", "/wishlist/4", { on: true });
+  const { token } = (await fay("POST", "/wishlist/share")).data;
+  const shared = (await guest("GET", `/shared/${token}`)).data;
+  assert.deepEqual(shared, { name: "Fay", ids: [4] });
+  const p = (await admin("GET", "/admin/products")).data.products[3];
+  assert.equal((await admin("PUT", "/admin/products/4", { ...p, features: p.features.join("\n"), price: p.price - 500 })).status, 200);
+  assert.ok((await fay("GET", "/notifications")).data.notifications.some((n) => n.title === "Price drop on your wishlist"));
+  await fay("DELETE", "/wishlist/share");
+  assert.equal((await guest("GET", `/shared/${token}`)).status, 404);
+});
+
+test("stock changes are logged, cannot go negative, and exports are safe to open", async () => {
+  assert.equal((await admin("POST", "/admin/products/6/stock", { change: -100000, reason: "Stock count" })).status, 409);
+  assert.equal((await admin("POST", "/admin/products/6/stock", { change: 5, reason: "=HYPERLINK(1)" })).status, 200);
+  const { moves } = (await admin("GET", "/admin/stock")).data;
+  assert.equal(moves[0].change, 5);
+  assert.ok(moves.some((m) => m.reason.startsWith("Order ES-")));
+  const file = (await admin("GET", "/admin/export/orders")).data;
+  assert.match(file.filename, /\.csv$/);
+  assert.match(file.csv, /^Order,Placed/);
+  assert.equal((await bob("GET", "/admin/export/inventory")).status, 401);
+});
+
+test("a shop from version 1 gets the new products without losing staff changes", async () => {
+  const old = await migrate(await connectPglite());
+  await old.query("delete from eshop.products where image like '/products/%' and model not in ('watch','sunglasses')");
+  await old.query("update eshop.products set model='headphones' where id=11");
+  await old.query("update eshop.products set model='watch', image='https://example.com/mine.jpg' where id=10");
+  await old.query("update eshop.meta set version=1");
+  await migrate(old);
+  const rows = await old.query("select id, model, image from eshop.products order by id");
+  assert.equal(rows.length, 34);
+  assert.equal(rows.find((r) => r.id === 11).model, "");
+  assert.equal(rows.find((r) => r.id === 10).image, "https://example.com/mine.jpg");
+  assert.equal(rows.find((r) => r.id === 10).model, "");
+  await old.close();
 });

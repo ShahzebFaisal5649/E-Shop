@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import { Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate, useParams } from "react-router-dom";
 import { api, COUNTRIES, day, METHOD, money, STATUS, when } from "../api.js";
 import { useStore } from "../store.jsx";
-import { CountUp, Empty, Field, Form, Load, Loading, Password, useLoad, useTitle } from "../ui.jsx";
+import { CountUp, dayName, Empty, Field, Form, Load, Loading, Password, SlotPicker, useLoad, useTitle } from "../ui.jsx";
 import { Summary } from "./checkout.jsx";
 import { NotFound } from "./other.jsx";
 
@@ -51,25 +51,26 @@ function Orders() {
 }
 
 export function OrderDetail({ o }) {
+  const { byId } = useStore();
   const stages = ["placed", "packed", "shipped", "delivered"];
   const at = stages.indexOf(o.status);
   return (
     <>
       {o.status !== "cancelled" && <>
-        <Suspense fallback={<div className="canvas journey" />}><Journey status={o.status} /></Suspense>
+        <Suspense fallback={<div className="canvas journey" />}><Journey status={o.status} number={o.number} models={o.items.map((i) => `${byId.get(i.product_id)?.model || ""}:${i.option}`)} /></Suspense>
         <ol className="steps">{stages.map((s, i) => <li key={s} className={i <= at ? "done" : ""}>{STATUS[s]}</li>)}</ol>
       </>}
       <div className="two">
         <div className="panel">
           <h3>Items</h3>
-          {o.items.map((i) => <div className="item" key={i.product_id}><img src={i.image} alt="" /><Link to={`/product/${i.product_id}`}>{i.name} × {i.quantity}</Link><span>{money(i.price * i.quantity)}</span></div>)}
+          {o.items.map((i) => <div className="item" key={i.product_id}><img src={i.image} alt="" /><Link to={`/product/${i.product_id}`}>{i.name}{i.option && `, ${i.option}`} × {i.quantity}</Link><span>{money(i.price * i.quantity)}</span></div>)}
           <hr /><Summary t={o} />
           <p className="hint">{o.status === "delivered" ? "Paid in cash on delivery" : o.status === "cancelled" ? "Nothing to pay" : "To pay in cash on delivery"}</p>
         </div>
         <div className="panel">
           <h3>Delivery</h3>
           <p><b>{o.name}</b><br />{o.line}, {o.city} {o.zip}<br />{o.state && <>{o.state}<br /></>}{o.country}<br />{o.phone}</p>
-          <p>{METHOD[o.method].join(", ")}</p>
+          <p>{METHOD[o.method][0]}{o.delivery_date && <><br /><b>{dayName(o.delivery_date)}, {o.delivery_slot}</b></>}</p>
           {o.note && <p className="hint">Note: {o.note}</p>}
           <h3>History</h3>
           <ul className="timeline">{[...o.events].reverse().map((e, i) => <li key={i}><b>{STATUS[e.status]}</b><small>{when(e.at)}{e.note && ` · ${e.note}`}</small></li>)}</ul>
@@ -85,14 +86,30 @@ function Order() {
   const q = useLoad(`/orders/${number}`);
   const go = useNavigate();
   const [returning, setReturning] = useState(false);
+  const [moving, setMoving] = useState(null);
   return (
     <Load q={q}>{({ order: o }) => (
       <div className="receipt">
         <div className="head"><div><h1>Order {o.number}</h1><p>Placed {when(o.created_at)}</p></div><Badge status={o.status} /></div>
         <OrderDetail o={o} />
+        {o.reschedulable && (
+          <div className="panel noprint">
+            {moving ? <>
+              <h3>Choose a new delivery time</h3>
+              <SlotPicker method={o.method} value={moving} onChange={setMoving} />
+              <div className="actions">
+                <button className="btn" disabled={!moving.date} onClick={async () => {
+                  try { await api(`/orders/${o.number}/delivery`, moving); toast("Delivery time changed"); setMoving(null); q.reload(); } catch (e) { toast(e.message, true); }
+                }}>Save this time</button>
+                <button className="btn ghost" onClick={() => setMoving(null)}>Keep the current time</button>
+              </div>
+            </> : <div className="actions"><p>Not at home then? You can move the delivery until the parcel leaves.</p>
+              <button className="btn ghost small" onClick={() => setMoving({ date: o.delivery_date || "", slot: o.delivery_slot })}>Change delivery time</button></div>}
+          </div>
+        )}
         {o.return && <div className="panel"><h3>Return: {o.return.status}</h3><p>{o.return.reason}</p>{o.return.reply && <blockquote><small>From the shop</small>{o.return.reply}</blockquote>}</div>}
         <div className="actions noprint">
-          <button className="btn" onClick={() => { const have = o.items.filter((i) => byId.get(i.product_id)?.stock); if (!have.length) return toast("None of these are in stock", true); have.forEach((i) => add(i.product_id, i.quantity, true)); go("/bag"); }}>Order again</button>
+          <button className="btn" onClick={() => { const have = o.items.filter((i) => byId.get(i.product_id)?.stock); if (!have.length) return toast("None of these are in stock", true); have.forEach((i) => add(i.product_id, i.quantity, true, i.option || undefined)); go("/bag"); }}>Order again</button>
           <button className="btn ghost" onClick={() => window.print()}>Print receipt</button>
           {o.cancellable && <button className="link danger" onClick={async () => {
             if (!window.confirm("Cancel this order?")) return;

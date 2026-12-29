@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { api, COUNTRIES, METHOD, money } from "../api.js";
 import { useStore } from "../store.jsx";
-import { Empty, Field, Grid, Loading, useTitle } from "../ui.jsx";
+import { dayName, Empty, Field, Grid, Loading, SlotPicker, useTitle } from "../ui.jsx";
 
 const Journey = lazy(() => import("../three/scenes.jsx").then((m) => ({ default: m.Journey })));
 
@@ -56,11 +56,11 @@ export function Bag() {
           <div className="split">
             <div>
               {quote && <div className="ship"><p>{gap > 0 ? <>Add <b>{money(gap)}</b> more for free standard delivery</> : "Your order ships free by standard delivery"}</p><progress max="5000" value={Math.min(5000, quote.subtotal)} /></div>}
-              {list.map(({ id, quantity, product: p }) => (
+              {list.map(({ id, quantity, option, product: p }) => (
                 <article className="line" key={id}>
                   <Link to={`/product/${id}`}><img src={p.image} alt="" /></Link>
                   <div>
-                    <h3><Link to={`/product/${id}`}>{p.name}</Link></h3><p>{money(p.price)} each</p>
+                    <h3><Link to={`/product/${id}`}>{p.name}</Link></h3><p>{money(p.price)} each{option && `, ${option}`}</p>
                     {quantity > p.stock && <p className="msg bad">{p.stock ? `Only ${p.stock} left. Lower the quantity.` : "Out of stock. Remove it or save it for later."}</p>}
                     <div className="actions"><button className="link" onClick={() => setItem(id, quantity, true)}>Save for later</button><button className="link danger" onClick={() => setItem(id, 0)}>Remove</button></div>
                   </div>
@@ -87,7 +87,7 @@ export function Bag() {
           {saved.map(({ id, quantity, product: p }) => (
             <article className="line later" key={id}>
               <Link to={`/product/${id}`}><img src={p.image} alt="" /></Link>
-              <div><h3><Link to={`/product/${id}`}>{p.name}</Link></h3><p>{money(p.price)}</p></div>
+              <div><h3><Link to={`/product/${id}`}>{p.name}</Link></h3><p>{money(p.price)}{lines.find((l) => l.id === id).option && `, ${lines.find((l) => l.id === id).option}`}</p></div>
               <div className="actions"><button className="btn small" disabled={!p.stock} onClick={() => setItem(id, Math.min(quantity, p.stock), false)}>Move to bag</button><button className="link danger" onClick={() => setItem(id, 0)}>Remove</button></div>
             </article>
           ))}
@@ -112,6 +112,7 @@ export function Checkout() {
   const [addresses, setAddresses] = useState([]);
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
+  const [slot, setSlot] = useState({ date: "", slot: "" });
   const [placed, setPlaced] = useState(null);
   const key = useRef(crypto.randomUUID?.() || String(Math.random()).slice(2) + Date.now());
   const [quote] = useQuote(list, method, savedCode());
@@ -127,8 +128,8 @@ export function Checkout() {
     return (
       <section className="wrap sec done">
         <h1>Order placed</h1>
-        <p>Your order number is <b>{placed.number}</b>. Have <b>{money(placed.total)}</b> ready in cash for the courier.</p>
-        <Suspense fallback={null}><Journey status="placed" /></Suspense>
+        <p>Your order number is <b>{placed.number}</b>. Have <b>{money(placed.total)}</b> ready in cash for the courier.{placed.date && <> Delivery is booked for <b>{dayName(placed.date)}, {placed.slot}</b>.</>}</p>
+        <Suspense fallback={null}><Journey status="placed" number={placed.number} models={placed.models} /></Suspense>
         <div className="actions center"><Link className="btn" to={`/account/orders/${placed.number}`}>Track this order</Link><Link className="btn ghost" to="/shop">Keep shopping</Link></div>
       </section>
     );
@@ -158,9 +159,9 @@ export function Checkout() {
     if (busy || !quote) return;
     setBusy(true); setMsg("");
     try {
-      const res = await api("/orders", { ...form, method, coupon: quote.coupon, key: key.current, saveAddress: keep, expectedTotal: quote.total });
+      const res = await api("/orders", { ...form, method, coupon: quote.coupon, key: key.current, saveAddress: keep, expectedTotal: quote.total, date: slot.date, slot: slot.slot });
       localStorage.removeItem("eshop_coupon");
-      setPlaced({ number: res.number, total: quote.total });
+      setPlaced({ number: res.number, total: quote.total, ...slot, models: list.map((l) => `${l.product.model}:${l.option}`) });
       window.scrollTo(0, 0);
       await Promise.all([loadBag(), loadProducts(), refreshMe()]);
     } catch (e) {
@@ -201,6 +202,7 @@ export function Checkout() {
                     <label key={k}><input type="radio" name="method" checked={method === k} onChange={() => setMethod(k)} /><span>{label}<small>{time}</small></span><b>{quote && (quote.options[k] ? money(quote.options[k]) : "Free")}</b></label>
                   ))}
                 </fieldset>
+                <fieldset><legend>Day and time</legend><SlotPicker method={method} value={slot} onChange={setSlot} /></fieldset>
                 <fieldset className="options"><legend>Payment</legend>
                   <label><input type="radio" checked readOnly /><span>Cash on delivery<small>Pay the courier when the parcel arrives. Online payment is not enabled.</small></span></label>
                 </fieldset>
@@ -212,7 +214,7 @@ export function Checkout() {
               <div className="fields">
                 <div className="panel">
                   <p><b>{form.name}</b><br />{form.line}, {form.city} {form.zip}<br />{form.country}<br />{form.phone}</p>
-                  <p>{METHOD[method].join(", ")}<br />Cash on delivery</p>
+                  <p>{METHOD[method][0]}{slot.date && <><br />{dayName(slot.date)}, {slot.slot}</>}<br />Cash on delivery</p>
                 </div>
                 <div className="actions"><button type="button" className="btn ghost" onClick={() => setStep(2)}>Back</button><button className="btn grow" disabled={busy || !quote}>{busy ? "Placing order" : `Place order${quote ? `, ${money(quote.total)}` : ""}`}</button></div>
               </div>
@@ -220,7 +222,7 @@ export function Checkout() {
           </form>
           <aside className="panel sticky">
             <h2>Your order</h2>
-            {list.map((l) => <div className="row" key={l.id}><span>{l.product.name} × {l.quantity}</span><span>{money(l.product.price * l.quantity)}</span></div>)}
+            {list.map((l) => <div className="row" key={l.id}><span>{l.product.name}{l.option && `, ${l.option}`} × {l.quantity}</span><span>{money(l.product.price * l.quantity)}</span></div>)}
             <hr />
             {quote ? <Summary t={quote} /> : <Loading />}
             {quote?.couponError && <p className="msg bad">{quote.couponError}</p>}

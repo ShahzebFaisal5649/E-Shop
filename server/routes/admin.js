@@ -2,10 +2,12 @@
 import { fail, newToken, notify, tokenHash, v } from "../lib.js";
 import { orderId, orderNumber, orderView, restock } from "./orders.js";
 import { PRODUCT_SELECT, publicProduct } from "./shop.js";
+import { MODEL_NAMES } from "../options.js";
+import { logStock, tellWaiting } from "../stock.js";
 
 const NEXT = { placed: ["packed", "cancelled"], packed: ["shipped", "cancelled"], shipped: ["delivered", "cancelled"], delivered: [], cancelled: [] };
 const CATEGORIES = ["electronics", "fashion", "home", "sports", "beauty"];
-const MODELS = ["", "watch", "headphones", "speaker", "charger", "candle", "mat", "blender", "band"];
+const MODELS = ["", ...MODEL_NAMES];
 const TEXT = { packed: "is packed", shipped: "is on the way", delivered: "was delivered", cancelled: "was cancelled" };
 
 function product(body) {
@@ -13,7 +15,7 @@ function product(body) {
   const original = body.original ? v.int(body.original, "Previous price in cents", 1) : null;
   if (original && original <= price) fail(400, "The previous price must be higher than the price.");
   const image = v.str(body.image, "Photo link", { max: 500 });
-  if (!/^https:\/\/[^\s"'<>]+$/.test(image)) fail(400, "The photo link must start with https://.");
+  if (!/^(https:\/\/[^\s"'<>]+|\/products\/[\w-]+\.jpg)$/.test(image)) fail(400, "The photo link must start with https://.");
   return [
     v.str(body.name, "Name", { min: 2, max: 80 }), price, original, v.oneOf(body.category, CATEGORIES, "Department"),
     v.oneOf(body.badge || "", ["", "New", "Sale", "Hot"], "Label"), image, v.str(body.description, "Description", { min: 10, max: 600 }),
@@ -79,7 +81,7 @@ export default [
       const allowed = r.status === "requested" ? ["approved", "declined"] : r.status === "approved" ? ["received"] : [];
       if (!allowed.includes(status)) fail(409, `That return is already ${r.status}.`);
       await q("update eshop.returns set status=$2, reply=$3 where order_id=$1", [id, status, reply]);
-      if (status === "received") await restock(q, id);
+      if (status === "received") await restock(q, id, `Return received for ${orderNumber(id)}`);
       await notify(q, r.user_id, `Return ${status} for ${orderNumber(id)}`, reply, `/account/orders/${orderNumber(id)}`);
     });
   }],
@@ -88,11 +90,12 @@ export default [
     products: (await db.query(`${PRODUCT_SELECT} order by p.id`)).map(publicProduct),
   })],
 
-  ["POST", "/admin/products", async ({ db, body }) => {
+  ["POST", "/admin/products", async ({ db, me, body }) => {
     const values = product(body);
     const [p] = await db.query(
       `insert into eshop.products (name, price, original, category, badge, image, description, tags, features, model, stock, active)
        values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) returning id, name, active`, values);
+    await logStock(db.query, p.id, values[10], "New product", me.id);
     if (p.active) {
       await db.query(
         `insert into eshop.notifications (user_id, title, body, link)
@@ -101,18 +104,23 @@ export default [
     return { id: p.id };
   }],
 
-  ["PUT", "/admin/products/:id", async ({ db, params, body }) => {
+  ["PUT", "/admin/products/:id", async ({ db, me, params, body }) => {
     const id = v.id(params.id, "Product"), values = product(body);
-    const [p] = await db.query(
-      `update eshop.products set name=$2, price=$3, original=$4, category=$5, badge=$6, image=$7, description=$8, tags=$9,
-       features=$10, model=$11, stock=$12, active=$13 where id=$1 returning id, name, stock, active`, [id, ...values]);
-    if (!p) fail(404, "Product was not found.");
-    if (p.active && p.stock > 0) {
-      await db.query(
-        `insert into eshop.notifications (user_id, title, body, link)
-         select user_id, 'Back in stock', $2, $3 from eshop.stock_alerts where product_id=$1`, [id, p.name, `/product/${id}`]);
-      await db.query("delete from eshop.stock_alerts where product_id=$1", [id]);
-    }
+    await db.tx(async (q) => {
+      const [was] = await q("select price, stock from eshop.products where id=$1 for update", [id]);
+      if (!was) fail(404, "Product was not found.");
+      const [p] = await q(
+        `update eshop.products set name=$2, price=$3, original=$4, category=$5, badge=$6, image=$7, description=$8, tags=$9,
+         features=$10, model=$11, stock=$12, active=$13 where id=$1 returning id, name, price, stock, active`, [id, ...values]);
+      await logStock(q, id, p.stock - was.stock, "Changed in the product form", me.id);
+      await tellWaiting(q, p);
+      if (p.active && p.price < was.price) {
+        await q(
+          `insert into eshop.notifications (user_id, title, body, link)
+           select user_id, 'Price drop on your wishlist', $2, $3 from eshop.wishlist_items where product_id=$1`,
+          [id, `${p.name} is now $${(p.price / 100).toFixed(2)}, down from $${(was.price / 100).toFixed(2)}.`, `/product/${id}`]);
+      }
+    });
     return { id };
   }],
 

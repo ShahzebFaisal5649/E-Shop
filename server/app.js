@@ -6,8 +6,9 @@ import shop from "./routes/shop.js";
 import orders from "./routes/orders.js";
 import account from "./routes/account.js";
 import admin from "./routes/admin.js";
+import extras from "./routes/extras.js";
 
-const routes = [auth, shop, orders, account, admin].flat().map(([method, path, handler, opts = {}]) => ({
+const routes = [auth, shop, orders, account, admin, extras].flat().map(([method, path, handler, opts = {}]) => ({
   method, handler, public: !!opts.public, admin: path.startsWith("/admin"),
   keys: [...path.matchAll(/:(\w+)/g)].map((m) => m[1]),
   regex: new RegExp(`^${path.replace(/:\w+/g, "([^/]+)")}$`),

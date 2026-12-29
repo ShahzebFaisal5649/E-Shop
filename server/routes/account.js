@@ -21,7 +21,7 @@ export default [
     const [open] = await db.query("select 1 as x from eshop.orders where user_id=$1 and status in ('placed','packed','shipped') limit 1", [me.id]);
     if (open) fail(409, "You have an order on the way. Close the account after it is delivered or cancelled.");
     await db.tx(async (q) => {
-      for (const table of ["sessions", "cart_items", "wishlist_items", "addresses", "notifications", "stock_alerts", "reviews"]) {
+      for (const table of ["sessions", "cart_items", "wishlist_items", "addresses", "notifications", "stock_alerts", "reviews", "questions", "wishlist_shares"]) {
         await q(`delete from eshop.${table} where user_id=$1`, [me.id]);
       }
       await q("update eshop.users set name='Closed account', email=$2, phone='', password_hash='', status='closed' where id=$1", [me.id, `closed-${me.id}`]);

@@ -1,6 +1,9 @@
 import { fail, notify, notifyAdmins, rateLimit, v } from "../lib.js";
 import { totals, METHODS } from "../pricing.js";
 import { findCoupon } from "./shop.js";
+import { colourImage, pickColour } from "../options.js";
+import { book } from "../delivery.js";
+import { logStock } from "../stock.js";
 
 export const COUNTRIES = ["United States", "United Kingdom", "Canada", "Australia", "Pakistan", "Other"];
 export const RETURN_DAYS = 30;
@@ -20,7 +23,7 @@ export function address(body) {
 }
 
 export async function orderView(q, order) {
-  const items = await q("select product_id, name, image, price, quantity from eshop.order_items where order_id=$1 order by id", [order.id]);
+  const items = await q("select product_id, name, image, price, quantity, option from eshop.order_items where order_id=$1 order by id", [order.id]);
   const events = await q("select status, note, at from eshop.order_events where order_id=$1 order by id", [order.id]);
   const [ret] = await q("select reason, status, reply, created_at from eshop.returns where order_id=$1", [order.id]);
   const { user_id, checkout_key, ...o } = order;
@@ -28,11 +31,13 @@ export async function orderView(q, order) {
   return {
     ...o, number: orderNumber(order.id), items, events, return: ret || null,
     cancellable: order.status === "placed" || order.status === "packed", returnable,
+    reschedulable: order.status === "placed" || order.status === "packed",
   };
 }
 
-export async function restock(q, id) {
+export async function restock(q, id, reason = `Order ${orderNumber(id)} cancelled`) {
   await q(`update eshop.products p set stock = p.stock + i.quantity from eshop.order_items i where i.order_id=$1 and i.product_id=p.id`, [id]);
+  for (const i of await q("select product_id, quantity from eshop.order_items where order_id=$1", [id])) await logStock(q, i.product_id, i.quantity, reason);
 }
 
 async function mine(db, me, number) {
@@ -54,7 +59,7 @@ export default [
     const id = await db.tx(async (q) => {
       // Locking the bag makes two simultaneous submissions take turns.
       const lines = await q(
-        `select c.quantity, p.id, p.name, p.image, p.price, p.stock, p.active from eshop.cart_items c
+        `select c.quantity, c.option, p.id, p.name, p.image, p.model, p.price, p.stock, p.active from eshop.cart_items c
          join eshop.products p on p.id=c.product_id where c.user_id=$1 and not c.later order by p.id for update of c, p`, [me.id]);
       if (!lines.length) fail(409, "Your bag is empty.");
       for (const l of lines) {
@@ -64,16 +69,19 @@ export default [
       const coupon = body.coupon ? await findCoupon(q, body.coupon, me.id, totals(lines).subtotal) : null;
       const t = totals(lines, method, coupon?.percent || 0);
       if (body.expectedTotal != null && Number(body.expectedTotal) !== t.total) fail(409, "Prices changed while you were checking out. Review the new total.");
+      const when = await book(q, method, body.date, body.slot);
       const [order] = await q(
         `insert into eshop.orders (user_id, checkout_key, method, coupon, subtotal, discount, shipping, tax, total,
-           name, email, phone, line, city, state, zip, country, note)
-         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18) returning id`,
+           name, email, phone, line, city, state, zip, country, note, delivery_date, delivery_slot)
+         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20) returning id`,
         [me.id, key, method, coupon?.code || "", t.subtotal, t.discount, t.shipping, t.tax, t.total,
-          to.name, me.email, to.phone, to.line, to.city, to.state, to.zip, to.country, note]);
+          to.name, me.email, to.phone, to.line, to.city, to.state, to.zip, to.country, note, when.date, when.slot]);
       for (const l of lines) {
-        await q("insert into eshop.order_items (order_id, product_id, name, image, price, quantity) values ($1,$2,$3,$4,$5,$6)",
-          [order.id, l.id, l.name, l.image, l.price, l.quantity]);
+        const colour = pickColour(l.model, l.option);
+        await q("insert into eshop.order_items (order_id, product_id, name, image, price, quantity, option) values ($1,$2,$3,$4,$5,$6,$7)",
+          [order.id, l.id, l.name, colourImage(l.image, l.model, colour), l.price, l.quantity, colour]);
         await q("update eshop.products set stock = stock - $2 where id=$1", [l.id, l.quantity]);
+        await logStock(q, l.id, -l.quantity, `Order ${orderNumber(order.id)}`);
       }
       await q("insert into eshop.order_events (order_id, status) values ($1,'placed')", [order.id]);
       await q("delete from eshop.cart_items where user_id=$1 and not later", [me.id]);

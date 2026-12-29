@@ -7,7 +7,7 @@ import { Empty, Field, Form, Load, Loading, Password, useLoad, useTitle } from "
 function AuthPage({ title, text, children, foot }) {
   return (
     <section className="wrap auth">
-      <div className="auth-art" aria-hidden="true"><img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=900&q=80" alt="" /></div>
+      <div className="auth-art" aria-hidden="true"><img src="/products/shelf.jpg" alt="" /></div>
       <div><h1>{title}</h1><p>{text}</p>{children}<p>{foot}</p></div>
     </section>
   );
@@ -93,7 +93,7 @@ function MyMessages({ version }) {
 }
 
 const FAQ = [
-  ["How long does delivery take?", "Standard delivery takes 5 to 7 business days. Express (2 to 3 days) and next-day options are offered at checkout."],
+  ["How long does delivery take?", "You choose the day and time window at checkout: from 5 business days for standard, from 2 for express, or the next business day. You can move it until the parcel leaves."],
   ["How do I pay?", "In cash, to the courier, when your order arrives. Online payment is not enabled, and the shop never asks for card details."],
   ["What is the return policy?", "Unused items in their original packaging can be returned within 30 days of delivery. Open the order in your account and choose Request a return."],
   ["Can I cancel an order?", "Yes, until it is shipped. Open the order in your account and choose Cancel order."],
@@ -130,9 +130,21 @@ export function Help() {
         </aside>
       </section>
       {user && <MyMessages version={version} />}
+      <section className="wrap sec narrow" id="credits">
+        <h2>Photo and 3D credits</h2>
+        <p>3D models and the product pictures rendered from them. Logos and maker's marks were painted out and files compressed for the web.</p>
+        <ul>
+          <li>Chronograph Watch and Sunglasses by Darmstadt Graphics Group, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></li>
+          <li>Materials Variants Shoe by Shopify, CC BY 4.0</li>
+          <li>Anisotropy Barn Lamp by Wayfair, CC BY 4.0</li>
+          <li>Sheen Chair by Wayfair, CC0</li>
+          <li><a href="https://polyhaven.com">Poly Haven</a> (CC0): camera, alarm clock, ukulele, desk lamp, vase, binoculars, chess set, cassette radio, succulent, lounge chair, kettle, cardboard box, studio lighting and wood textures</li>
+        </ul>
+        <p>3D models from the <a href="https://github.com/KhronosGroup/glTF-Sample-Assets">Khronos glTF Sample Assets</a> collection are used under the licences above. Other product photos are from <a href="https://unsplash.com/license">Unsplash</a>.</p>
+      </section>
       <section className="wrap sec narrow" id="privacy">
         <h2>Privacy and terms</h2>
-        <p>The shop keeps what it needs to run your account: your name, email, a salted hash of your password, addresses, bag, wishlist, orders, reviews and messages. Your session is held in a cookie that scripts cannot read. Before you sign in, your bag and wishlist are saved on this device only.</p>
+        <p>The shop keeps what it needs to run your account: your name, email, a salted hash of your password, addresses, bag, wishlist, orders, reviews, questions and messages. Your session is held in a cookie that scripts cannot read. Before you sign in, your bag and wishlist are saved on this device only.</p>
         <p>You can close your account from account settings. Order records are kept, with your account details removed from the profile.</p>
         <p>Prices are in US dollars. An order is accepted when it is placed and paid for in cash on delivery.</p>
       </section>

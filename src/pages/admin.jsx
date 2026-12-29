@@ -2,9 +2,103 @@ import { useState } from "react";
 import { Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate, useParams } from "react-router-dom";
 import { api, CATEGORIES, day, money, STATUS, when } from "../api.js";
 import { useStore } from "../store.jsx";
-import { CountUp, Empty, Field, Form, Load, Loading, Stars, useLoad, useTitle } from "../ui.jsx";
+import { CountUp, dayName, Empty, Field, Form, Load, Loading, Stars, useLoad, useTitle } from "../ui.jsx";
+import { MODEL_NAMES } from "../../server/options.js";
 import { Badge, OrderDetail } from "./account.jsx";
 import { NotFound } from "./other.jsx";
+
+// The server builds the file; the browser only saves it.
+function Export({ what }) {
+  const { toast } = useStore();
+  return <button className="btn small ghost" onClick={async () => {
+    try {
+      const { filename, csv } = await api(`/admin/export/${what}`);
+      const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv" })), download: filename });
+      a.click(); URL.revokeObjectURL(a.href);
+    } catch (e) { toast(e.message, true); }
+  }}>Download CSV</button>;
+}
+
+function Deliveries() {
+  const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const q = useLoad(`/admin/deliveries?date=${date}`);
+  return (
+    <>
+      <div className="head"><h1>Delivery run</h1><div className="actions noprint"><input type="date" value={date} aria-label="Delivery day" onChange={(e) => e.target.value && setDate(e.target.value)} /><button className="btn small ghost" onClick={() => window.print()}>Print run sheet</button></div></div>
+      <Load q={q}>{(d) => <>
+        {d.upcoming.length > 0 && <div className="pills noprint">{d.upcoming.map((u) => <button key={u.date} className="pill" aria-pressed={u.date === date} onClick={() => setDate(u.date)}>{dayName(u.date)} <b>{u.n}</b></button>)}</div>}
+        {d.orders.length === 0 ? <Empty title="No deliveries booked" text={`Nothing is booked for ${dayName(d.date)}.`} label={null} /> : d.slots.map((slot) => {
+          const list = d.orders.filter((o) => o.slot === slot);
+          return list.length > 0 && (
+            <div className="panel" key={slot}>
+              <h3>{slot} <span className="muted">{list.length} {list.length === 1 ? "stop" : "stops"}</span></h3>
+              <div className="scroll"><table className="table"><thead><tr><th>Order</th><th>Deliver to</th><th>Items</th><th>Collect</th><th>Status</th></tr></thead>
+                <tbody>{list.map((o) => <tr key={o.id}><td><Link to={`/admin/orders/${o.number}`}>{o.number}</Link></td><td>{o.name}<small>{o.line}, {o.city} {o.zip}</small><small>{o.phone}{o.note && ` · ${o.note}`}</small></td><td>{o.items}</td><td>{o.status === "delivered" ? "Paid" : money(o.total)}</td><td><Badge status={o.status} /></td></tr>)}</tbody></table></div>
+            </div>
+          );
+        })}
+      </>}</Load>
+    </>
+  );
+}
+
+function Inventory() {
+  const q = useLoad("/admin/stock");
+  const { toast, loadProducts } = useStore();
+  const [picked, setPicked] = useState("");
+  return (
+    <>
+      <div className="head"><h1>Inventory</h1><Export what="inventory" /></div>
+      <Load q={q}>{({ products, moves }) => <>
+        <div className="panel">
+          <h2>Record a stock change</h2>
+          <Form onSubmit={async (d, form) => {
+            if (!d.product) throw new Error("Choose a product.");
+            await api(`/admin/products/${d.product}/stock`, { change: d.change, reason: d.reason });
+            form.reset(); setPicked(""); await q.reload(); loadProducts(); toast("Stock updated"); 
+          }}>
+            <Field label="Product" name="product" as="select" className="half" value={picked} onChange={(e) => setPicked(e.target.value)}><option value="">Choose a product</option>{[...products].sort((a, b) => a.name.localeCompare(b.name)).map((p) => <option key={p.id} value={p.id}>{p.name} ({p.stock} in stock)</option>)}</Field>
+            <Field label="Units (+ in, - out)" name="change" type="number" className="third" />
+            <Field label="Reason" name="reason" placeholder="Delivery from supplier, damaged, stock count" maxLength={120} />
+            <button className="btn">Save change</button>
+          </Form>
+        </div>
+        <div className="panel">
+          <h2>Stock levels</h2>
+          <div className="scroll"><table className="table"><thead><tr><th>Product</th><th>In stock</th><th>Sold or removed, 30 days</th></tr></thead>
+            <tbody>{products.map((p) => <tr key={p.id}><td><Link className="with-img" to={`/admin/products/${p.id}`}><img src={p.image} alt="" />{p.name}</Link></td><td className={p.stock <= 10 ? "low" : ""}>{p.stock}</td><td>{p.out30}</td></tr>)}</tbody></table></div>
+        </div>
+        <div className="panel">
+          <h2>Stock history</h2>
+          {moves.length === 0 ? <p className="muted">Orders, returns and adjustments are listed here as they happen.</p> : (
+            <div className="scroll"><table className="table"><thead><tr><th>When</th><th>Product</th><th>Change</th><th>After</th><th>Reason</th></tr></thead>
+              <tbody>{moves.map((m) => <tr key={m.id}><td>{when(m.at)}</td><td>{m.product}</td><td className={m.change < 0 ? "low" : "good"}>{m.change > 0 ? `+${m.change}` : m.change}</td><td>{m.stock_after}</td><td>{m.reason}{m.by && <small>{m.by}</small>}</td></tr>)}</tbody></table></div>
+          )}
+        </div>
+      </>}</Load>
+    </>
+  );
+}
+
+function Questions() {
+  const q = useLoad("/admin/questions");
+  const { toast } = useStore();
+  return (
+    <>
+      <h1>Product questions</h1>
+      <Load q={q}>{({ questions }) => questions.length === 0 ? <Empty title="No questions yet" text="Questions asked on product pages appear here." label={null} /> : questions.map((x) => (
+        <article className="panel thread" key={x.id}>
+          <p><b>{x.product}</b> <small>{x.name}, {day(x.created_at)}</small></p><p>{x.body}</p>
+          <Form key={x.answer} onSubmit={async (d) => { await api(`/admin/questions/${x.id}`, d); q.reload(); return "Published on the product page."; }}>
+            <Field label={x.answer ? "Your published answer" : "Answer (shown on the product page)"} as="textarea" name="answer" rows={2} maxLength={600} defaultValue={x.answer} />
+            <button className="btn small">{x.answer ? "Update answer" : "Publish answer"}</button>
+          </Form>
+          <button className="link danger" onClick={async () => { if (!window.confirm("Remove this question?")) return; await api(`/admin/questions/${x.id}`, { remove: true }).catch((e) => toast(e.message, true)); q.reload(); }}>Remove question</button>
+        </article>
+      ))}</Load>
+    </>
+  );
+}
 
 function Chart({ days }) {
   const max = Math.max(1, ...days.map((d) => d.total));
@@ -53,7 +147,7 @@ function Orders() {
   const [text, setText] = useState("");
   return (
     <>
-      <h1>Orders</h1>
+      <div className="head"><h1>Orders</h1><Export what="orders" /></div>
       <Load q={q}>{({ orders }) => {
         const list = orders.filter((o) => (show === "all" || (show === "returns" ? ["requested", "approved"].includes(o.return_status) : o.status === show))
           && `${o.number} ${o.name} ${o.email} ${o.city}`.toLowerCase().includes(text.toLowerCase()));
@@ -143,7 +237,7 @@ function ProductForm({ p }) {
         <Field label="Stock" name="stock" type="number" min="0" className="third" defaultValue={p.stock ?? 0} />
         <Field label="Department" name="category" as="select" className="third" defaultValue={p.category || "electronics"}>{Object.entries(CATEGORIES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Field>
         <Field label="Label" name="badge" as="select" className="third" defaultValue={p.badge || ""}><option value="">None</option><option>New</option><option>Sale</option><option>Hot</option></Field>
-        <Field label="3D view" name="model" as="select" className="third" defaultValue={p.model || ""}><option value="">None</option>{["watch", "headphones", "speaker", "charger", "candle", "mat", "blender", "band"].map((m) => <option key={m}>{m}</option>)}</Field>
+        <Field label="3D view" name="model" as="select" className="third" defaultValue={p.model || ""}><option value="">None</option>{MODEL_NAMES.map((m) => <option key={m}>{m}</option>)}</Field>
         <Field label="Photo link (https)" name="image" value={image} onChange={(e) => setImage(e.target.value)} />
         <Field label="Description" name="description" as="textarea" rows={3} defaultValue={p.description} />
         <Field label="Features, one per line" name="features" as="textarea" rows={3} defaultValue={p.features?.join("\n")} />
@@ -151,7 +245,7 @@ function ProductForm({ p }) {
         <label className="check"><input type="checkbox" name="active" defaultChecked={p.active ?? true} /> Show in the shop</label>
         <button className="btn">Save product</button>
       </Form>
-      <div className="preview">{image.startsWith("https://") ? <img src={image} alt="Preview" /> : <p className="muted">The photo appears here.</p>}</div>
+      <div className="preview">{image.startsWith("https://") || image.startsWith("/products/") ? <img src={image} alt="Preview" /> : <p className="muted">The photo appears here.</p>}</div>
     </div>
   );
 }
@@ -262,7 +356,7 @@ export default function Admin() {
       <aside>
         <p><b>Store admin</b><small>{user.email}</small></p>
         <nav aria-label="Admin">
-          {[["", "Overview"], ["/orders", "Orders"], ["/products", "Products"], ["/customers", "Customers"], ["/coupons", "Coupons"], ["/messages", "Messages"], ["/reviews", "Reviews"]]
+          {[["", "Overview"], ["/orders", "Orders"], ["/deliveries", "Deliveries"], ["/products", "Products"], ["/inventory", "Inventory"], ["/questions", "Questions"], ["/customers", "Customers"], ["/coupons", "Coupons"], ["/messages", "Messages"], ["/reviews", "Reviews"]]
             .map(([to, label]) => <NavLink key={label} to={`/admin${to}`} end={!to}>{label}</NavLink>)}
         </nav>
       </aside>
@@ -271,6 +365,9 @@ export default function Admin() {
           <Route index element={<Overview />} />
           <Route path="orders" element={<Orders />} />
           <Route path="orders/:number" element={<Order />} />
+          <Route path="deliveries" element={<Deliveries />} />
+          <Route path="inventory" element={<Inventory />} />
+          <Route path="questions" element={<Questions />} />
           <Route path="products" element={<Products />} />
           <Route path="products/new" element={<EditProduct />} />
           <Route path="products/:id" element={<EditProduct />} />

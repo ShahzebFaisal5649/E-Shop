@@ -1,7 +1,6 @@
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
-import "@fontsource-variable/bricolage-grotesque";
-import "@fontsource-variable/instrument-sans";
+import "@fontsource-variable/schibsted-grotesk";
 import "./styles.css";
 import { StoreProvider } from "./store.jsx";
 import App from "./app.jsx";
