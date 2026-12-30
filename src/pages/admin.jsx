@@ -361,7 +361,7 @@ export default function Admin() {
   return (
     <section className="wrap shell">
       <aside>
-        <p><b>Store admin</b><small>{user.email}</small></p>
+        <p><b>Store admin</b><small><Email value={user.email} name="the store admin" /></small></p>
         <nav aria-label="Admin">
           {[["", "Overview"], ["/orders", "Orders"], ["/deliveries", "Deliveries"], ["/products", "Products"], ["/inventory", "Inventory"], ["/questions", "Questions"], ["/customers", "Customers"], ["/coupons", "Coupons"], ["/messages", "Messages"], ["/reviews", "Reviews"]]
             .map(([to, label]) => <NavLink key={label} to={`/admin${to}`} end={!to}>{label}</NavLink>)}
