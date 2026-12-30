@@ -8,6 +8,13 @@ import { Badge, OrderDetail } from "./account.jsx";
 import { NotFound } from "./other.jsx";
 
 // The server builds the file; the browser only saves it.
+// Addresses stay hidden until asked for, so these pages are safe to show on a shared screen.
+function Email({ value, name }) {
+  const [shown, setShown] = useState(false);
+  const [local, domain] = value.split("@");
+  return <span>{shown ? value : `${local.slice(0, 1)}•••@${domain}`} <button type="button" className="link" aria-label={`${shown ? "Hide" : "Show"} email of ${name}`} onClick={() => setShown(!shown)}>{shown ? "Hide" : "Show"}</button></span>;
+}
+
 function Export({ what }) {
   const { toast } = useStore();
   return <button className="btn small ghost" onClick={async () => {
@@ -177,7 +184,7 @@ function Order() {
   };
   return (
     <Load q={q}>{({ order: o }) => <>
-      <div className="head"><div><h1>Order {o.number}</h1><p>{o.email} · placed {when(o.created_at)}</p></div><Badge status={o.status} /></div>
+      <div className="head"><div><h1>Order {o.number}</h1><p><Email key={o.email} value={o.email} name={o.name} /> · placed {when(o.created_at)}</p></div><Badge status={o.status} /></div>
       {o.next.length > 0 && (
         <div className="panel act">
           <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Note for the customer (optional)" aria-label="Note for the customer" maxLength={200} />
@@ -271,7 +278,7 @@ function Customers() {
       {link && <div className="panel"><h3>Reset link for {link.name}</h3><p>Send this to them yourself. It works once and expires in 24 hours.</p><input readOnly value={link.url} aria-label="Reset link" onFocus={(e) => e.target.select()} /></div>}
       <Load q={q}>{({ customers }) => (
         <div className="scroll"><table className="table"><thead><tr><th>Name</th><th>Joined</th><th>Orders</th><th>Value</th><th /></tr></thead>
-          <tbody>{customers.map((c) => <tr key={c.id}><td>{c.name}<small>{c.email}</small></td><td>{day(c.created_at)}</td><td>{c.orders}</td><td>{money(c.total)}</td>
+          <tbody>{customers.map((c) => <tr key={c.id}><td>{c.name}<small><Email value={c.email} name={c.name} /></small></td><td>{day(c.created_at)}</td><td>{c.orders}</td><td>{money(c.total)}</td>
             <td>{c.role === "admin" ? <span className="badge">Staff</span> : <button className="link" onClick={() => api(`/admin/customers/${c.id}/reset`, {}).then((r) => { setLink({ name: c.name, url: window.location.origin + r.path }); window.scrollTo(0, 0); }).catch((e) => toast(e.message, true))}>Reset link</button>}</td></tr>)}</tbody></table></div>
       )}</Load>
     </>
@@ -314,7 +321,7 @@ function Messages() {
       <h1>Messages</h1>
       <Load q={q}>{({ messages }) => messages.length === 0 ? <Empty title="No messages" text="Messages from the help page appear here." label={null} /> : messages.map((m) => (
         <article className="panel thread" key={m.id}>
-          <p><b>{m.subject}</b> <small>{m.name}, {m.email}, {when(m.created_at)}</small></p><p>{m.body}</p>
+          <p><b>{m.subject}</b> <small>{m.name}, <Email value={m.email} name={m.name} />, {when(m.created_at)}</small></p><p>{m.body}</p>
           {m.status === "open" ? (
             <Form onSubmit={async (d) => { await api(`/admin/messages/${m.id}`, d); q.reload(); }}>
               <Field label={m.user_id ? "Reply (shown in their account)" : "Note (this visitor has no account; reply from your own email)"} as="textarea" name="reply" rows={2} />

@@ -23,7 +23,7 @@ Full documentation: [docs/E-Shop-Documentation.pdf](docs/E-Shop-Documentation.pd
 - Overview with order value and low stock
 - Order fulfilment and returns, with a delivery run sheet for each day
 - Products, stock changes with a history, CSV export of orders and inventory
-- Customer questions, review moderation, customers and password reset links, coupons, messages
+- Customer questions, review moderation, customers (email addresses masked until revealed) and password reset links, coupons, messages
 
 | | |
 | --- | --- |
@@ -76,7 +76,6 @@ A shop created by the earlier version upgrades itself on the first request: new 
 | `src/` | React app; `src/three/` holds the 3D scenes |
 | `public/` | 3D models, textures, studio lighting, product photos and renders, delivery photos |
 | `tests/` | API tests against PGlite |
-| `legacy/` | Early scripts from the first version, not used by the site |
 
 ## Limits
 
