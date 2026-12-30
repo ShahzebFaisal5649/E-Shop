@@ -1,5 +1,5 @@
 // Every table lives in the "eshop" schema because the database is shared with other apps.
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 export const SCHEMA = [
   `create table if not exists eshop.meta (id int primary key, version int not null)`,
@@ -71,6 +71,8 @@ export const SCHEMA = [
   `alter table eshop.order_items add column if not exists option text not null default ''`,
   `alter table eshop.orders add column if not exists delivery_date date`,
   `alter table eshop.orders add column if not exists delivery_slot text not null default ''`,
+  // Which 3D model this build shows. The older `model` column is left as it was for a shop still on version 1.
+  `alter table eshop.products add column if not exists view3d text not null default ''`,
   `create table if not exists eshop.questions (
     id serial primary key, product_id int not null references eshop.products(id), user_id int not null references eshop.users(id),
     body text not null, answer text not null default '', answered_at timestamptz, created_at timestamptz not null default now())`,

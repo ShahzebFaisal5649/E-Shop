@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import { api, CATEGORIES, money } from "./api.js";
 import { useStore } from "./store.jsx";
+import { localImage } from "../server/options.js";
 
 const PATHS = {
   bag: "M5 8h14l-1 12H6L5 8Z M9 8V6a3 3 0 0 1 6 0v2",
@@ -19,6 +20,26 @@ const PATHS = {
   cube: "M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3Z M4 7.5l8 4.5 8-4.5 M12 12v9",
 };
 export const Icon = ({ name }) => <svg className="ico" viewBox="0 0 24 24" aria-hidden="true"><path d={PATHS[name]} /></svg>;
+
+// A product photo: the shop's own copy where it has one, faded in once it has arrived, with a
+// plain drawing in its place if it cannot be loaded.
+export function Photo({ src, className = "", ...props }) {
+  const wanted = localImage(src);
+  const [state, setState] = useState({ src: wanted, ready: false, failed: false });
+  if (state.src !== wanted) setState({ src: wanted, ready: false, failed: false });
+  const ref = useRef(null);
+  useEffect(() => { if (ref.current?.complete && ref.current.naturalWidth) setState((s) => ({ ...s, ready: true })); }, [wanted]);
+  return <img {...props} ref={ref} decoding="async" className={`photo ${state.ready ? "ready" : ""} ${className}`}
+    src={state.failed ? "/photos/placeholder.svg" : wanted}
+    onLoad={() => setState((s) => ({ ...s, ready: true }))} onError={() => setState((s) => ({ ...s, failed: true }))} />;
+}
+
+// Holds the space of product cards while the catalogue loads, so nothing jumps when it arrives.
+export const CardSkeletons = ({ count = 8 }) => (
+  <div className="grid" role="status" aria-label="Loading products">
+    {Array.from({ length: count }, (_, i) => <div className="card skeleton" key={i}><div className="shot" /><i /><i /><i /><i /></div>)}
+  </div>
+);
 
 export const Stars = ({ value }) => (
   <span className="stars" role="img" aria-label={`${value} out of 5`}><i style={{ width: `${value * 20}%` }} /></span>
@@ -44,7 +65,7 @@ function QuickView({ product: p, onClose }) {
     <dialog ref={ref} className="peek" aria-label={p.name} onClose={onClose} onClick={(e) => e.target === ref.current && onClose()}>
       <div className="peek-in">
         <button className="icon-btn x" onClick={onClose} aria-label="Close"><Icon name="close" /></button>
-        <img src={p.image} alt={p.name} />
+        <Photo src={p.image} alt={p.name} />
         <div>
           <p className="kicker">{CATEGORIES[p.category]}</p><h2>{p.name}</h2>
           <Rating product={p} />
@@ -70,7 +91,7 @@ export function ProductCard({ product: p, index = 0 }) {
   return (
     <article className="card reveal" style={{ "--i": index % 4 }}>
       <div className="shot">
-        <Link to={`/product/${p.id}`} tabIndex={-1} aria-hidden="true"><img src={p.image} alt="" loading="lazy" width="800" height="650" /></Link>
+        <Link to={`/product/${p.id}`} tabIndex={-1} aria-hidden="true"><Photo src={p.image} alt="" loading="lazy" width="800" height="650" /></Link>
         {off ? <span className="tag sale">{off}% off</span> : p.badge && <span className="tag">{p.badge}</span>}
         <button className="icon-btn save" aria-pressed={wishlist.includes(p.id)} aria-label={`Save ${p.name}`} onClick={() => toggleWish(p.id)}><Icon name="heart" /></button>
         <button className="icon-btn save eye" aria-label={`Quick view ${p.name}`} title="Quick view" onClick={() => setPeek(true)}><Icon name="eye" /></button>

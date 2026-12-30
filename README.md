@@ -10,9 +10,10 @@ Full documentation: [docs/E-Shop-Documentation.pdf](docs/E-Shop-Documentation.pd
 
 **Shoppers**
 
-- Search (Ctrl K) and filters kept in the address, grid or list view
+- Search (Ctrl K) and filters kept in the address (including on sale and 3D view), removable filter chips, grid or list view
 - Product pages with stock, reviews, questions and answers, and a 3D view for 16 products, with colour choices for the watch, sneaker and bench
-- Booking a delivery day and time at checkout, and moving it until the parcel leaves
+- Booking a delivery day and time at checkout, moving it until the parcel leaves, and adding it to a calendar (.ics file)
+- A four-step photo story from order to doorstep on the home page, showing each order where it is
 - Bag with save for later and coupons, saved addresses, order tracking, cancel, reorder, returns, printable receipts
 - Wishlist with price-drop notices and a read-only share link
 - Comparison of up to three products, in-account notifications, light and dark themes
@@ -28,6 +29,7 @@ Full documentation: [docs/E-Shop-Documentation.pdf](docs/E-Shop-Documentation.pd
 | --- | --- |
 | ![Product in 3D](docs/screenshots/product-3d.jpg) | ![Delivery booking](docs/screenshots/delivery-booking.jpg) |
 | ![Order tracking](docs/screenshots/order.jpg) | ![Delivery run](docs/screenshots/delivery-run.jpg) |
+| ![Order to doorstep](docs/screenshots/delivery-route.jpg) | ![Home](docs/screenshots/home.jpg) |
 | ![Inventory](docs/screenshots/inventory.jpg) | ![Shop](docs/screenshots/shop.jpg) |
 
 ## Run it
@@ -57,13 +59,13 @@ Without a database in production the API answers 503 and the site says so.
 npm test
 ```
 
-21 API tests run against PGlite, including ordering, stock, delivery booking, questions, wishlist sharing and the upgrade of an existing shop.
+22 tests run against PGlite, including ordering, stock, delivery booking, questions, wishlist sharing and the upgrade of an existing shop.
 
 ## Deployment
 
 The repository is set up for Vercel (`vercel.json`): the site is built by Vite and `api/index.js` serves the API. Set the variables above, then deploy.
 
-A shop created by the earlier version upgrades itself on the first request: new columns and tables are added, the new products are inserted, and replaced photos are only changed where staff had not changed them.
+A shop created by the earlier version upgrades itself on the first request: new columns and tables are added, the new products are inserted, and replaced photos are only changed where staff had not changed them. The upgrade only adds and repoints, so the earlier site keeps working against the same database: its `model` column is untouched (this version uses `view3d`) and the database holds only full web addresses. This version shows its own copy of each of those pictures (`server/options.js`).
 
 ## Layout
 
@@ -72,7 +74,7 @@ A shop created by the earlier version upgrades itself on the first request: new 
 | `server/` | API routes, schema, pricing, delivery slots, stock and the opening catalogue |
 | `api/index.js` | Vercel entry point |
 | `src/` | React app; `src/three/` holds the 3D scenes |
-| `public/` | 3D models, textures, studio lighting and product renders |
+| `public/` | 3D models, textures, studio lighting, product photos and renders, delivery photos |
 | `tests/` | API tests against PGlite |
 | `legacy/` | Early scripts from the first version, not used by the site |
 
@@ -82,8 +84,8 @@ A shop created by the earlier version upgrades itself on the first request: new 
 - Delivery windows are fixed (four a day, eight orders each, business days; public holidays are not skipped).
 - Tax is a flat 8% and prices are in US dollars.
 - 3D needs WebGL; without it the product photo is shown.
-- The home page downloads about 4 MB on a first visit, mostly 3D code, lighting and models; the delivery scene adds about 3 MB when scrolled to.
-- Some product photos are loaded from Unsplash.
+- The home page downloads about 4 MB on a first visit, mostly 3D code, lighting and models, then fetches the other featured models in the background while the page is still.
+- Preparing 3D models can pause a slower computer for a moment the first time each one is shown.
 
 ## Asset credits
 
@@ -105,7 +107,6 @@ Also listed in the site under Help, "Photo and 3D credits".
 | boombox | Thomas Paul Mouilleron | CC0 |
 | mid_century_lounge_chair | Kuutti Siitonen | CC0 |
 | vintage_electric_kettle | SV Garip | CC0 |
-| cardboard_box_01 | Rahul Chaudhary | CC0 |
 | studio_small_09 HDRI, oak_veneer_01 textures | Poly Haven | CC0 |
 
-The first five models are from the Khronos glTF Sample Assets (maker logos removed, files compressed); the rest are from Poly Haven. Other product photos are used under the Unsplash licence.
+The first five models are from the Khronos glTF Sample Assets (maker logos removed, files compressed); the rest are from Poly Haven. Other product photos (`public/photos/`) and the delivery photos (`public/story/`) are used under the [Unsplash licence](https://unsplash.com/license). Delivery photos: [order](https://unsplash.com/photos/q8U1YgBaRQk) by NordWood Themes, [pack](https://unsplash.com/photos/V5XaBkW6PO8) by M. Cooper, [travel](https://unsplash.com/photos/KSQgzzn3dW0) by Maarten van den Heuvel, [doorstep](https://unsplash.com/photos/Kd27X69pYyo) by Vitaly Gariev. Product photo sources are the Unsplash image ids listed in `server/options.js`.

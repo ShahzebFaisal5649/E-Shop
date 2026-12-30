@@ -138,9 +138,9 @@ export function Help() {
           <li>Materials Variants Shoe by Shopify, CC BY 4.0</li>
           <li>Anisotropy Barn Lamp by Wayfair, CC BY 4.0</li>
           <li>Sheen Chair by Wayfair, CC0</li>
-          <li><a href="https://polyhaven.com">Poly Haven</a> (CC0): camera, alarm clock, ukulele, desk lamp, vase, binoculars, chess set, cassette radio, succulent, lounge chair, kettle, cardboard box, studio lighting and wood textures</li>
+          <li><a href="https://polyhaven.com">Poly Haven</a> (CC0): camera, alarm clock, ukulele, desk lamp, vase, binoculars, chess set, cassette radio, succulent, lounge chair, kettle, studio lighting and wood textures</li>
         </ul>
-        <p>3D models from the <a href="https://github.com/KhronosGroup/glTF-Sample-Assets">Khronos glTF Sample Assets</a> collection are used under the licences above. Other product photos are from <a href="https://unsplash.com/license">Unsplash</a>.</p>
+        <p>3D models from the <a href="https://github.com/KhronosGroup/glTF-Sample-Assets">Khronos glTF Sample Assets</a> collection are used under the licences above. Product and delivery photos are from <a href="https://unsplash.com/license">Unsplash</a>.</p>
       </section>
       <section className="wrap sec narrow" id="privacy">
         <h2>Privacy and terms</h2>

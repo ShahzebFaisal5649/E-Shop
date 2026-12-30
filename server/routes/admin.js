@@ -93,7 +93,7 @@ export default [
   ["POST", "/admin/products", async ({ db, me, body }) => {
     const values = product(body);
     const [p] = await db.query(
-      `insert into eshop.products (name, price, original, category, badge, image, description, tags, features, model, stock, active)
+      `insert into eshop.products (name, price, original, category, badge, image, description, tags, features, view3d, stock, active)
        values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) returning id, name, active`, values);
     await logStock(db.query, p.id, values[10], "New product", me.id);
     if (p.active) {
@@ -111,7 +111,7 @@ export default [
       if (!was) fail(404, "Product was not found.");
       const [p] = await q(
         `update eshop.products set name=$2, price=$3, original=$4, category=$5, badge=$6, image=$7, description=$8, tags=$9,
-         features=$10, model=$11, stock=$12, active=$13 where id=$1 returning id, name, price, stock, active`, [id, ...values]);
+         features=$10, view3d=$11, stock=$12, active=$13 where id=$1 returning id, name, price, stock, active`, [id, ...values]);
       await logStock(q, id, p.stock - was.stock, "Changed in the product form", me.id);
       await tellWaiting(q, p);
       if (p.active && p.price < was.price) {

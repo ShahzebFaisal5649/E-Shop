@@ -1,12 +1,12 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate, useParams } from "react-router-dom";
 import { api, COUNTRIES, day, METHOD, money, STATUS, when } from "../api.js";
+import { OrderScene } from "../story.jsx";
+import { saveDeliveryEvent } from "../calendar.js";
 import { useStore } from "../store.jsx";
-import { CountUp, dayName, Empty, Field, Form, Load, Loading, Password, SlotPicker, useLoad, useTitle } from "../ui.jsx";
+import { CountUp, dayName, Empty, Field, Form, Load, Loading, Password, SlotPicker, useLoad, useTitle, Photo } from "../ui.jsx";
 import { Summary } from "./checkout.jsx";
 import { NotFound } from "./other.jsx";
-
-const Journey = lazy(() => import("../three/scenes.jsx").then((m) => ({ default: m.Journey })));
 
 export const Badge = ({ status }) => <span className={`badge ${status}`}>{STATUS[status] || status}</span>;
 
@@ -14,7 +14,7 @@ const count = (o) => o.items.reduce((s, i) => s + i.quantity, 0);
 
 const OrderRow = ({ o, base }) => (
   <Link className="order-row" to={`${base}/${o.number}`}>
-    <div className="thumbs">{o.items.slice(0, 3).map((i) => <img key={i.product_id} src={i.image} alt="" />)}</div>
+    <div className="thumbs">{o.items.slice(0, 3).map((i) => <Photo key={i.product_id} src={i.image} alt="" />)}</div>
     <div><b>{o.number}</b><small>{day(o.created_at)} · {count(o)} {count(o) === 1 ? "item" : "items"}</small></div>
     <Badge status={o.status} />
     <b>{money(o.total)}</b>
@@ -51,19 +51,18 @@ function Orders() {
 }
 
 export function OrderDetail({ o }) {
-  const { byId } = useStore();
   const stages = ["placed", "packed", "shipped", "delivered"];
   const at = stages.indexOf(o.status);
   return (
     <>
       {o.status !== "cancelled" && <>
-        <Suspense fallback={<div className="canvas journey" />}><Journey status={o.status} number={o.number} models={o.items.map((i) => `${byId.get(i.product_id)?.model || ""}:${i.option}`)} /></Suspense>
+        <OrderScene status={o.status} items={o.items.map((i) => i.image)} />
         <ol className="steps">{stages.map((s, i) => <li key={s} className={i <= at ? "done" : ""}>{STATUS[s]}</li>)}</ol>
       </>}
       <div className="two">
         <div className="panel">
           <h3>Items</h3>
-          {o.items.map((i) => <div className="item" key={i.product_id}><img src={i.image} alt="" /><Link to={`/product/${i.product_id}`}>{i.name}{i.option && `, ${i.option}`} × {i.quantity}</Link><span>{money(i.price * i.quantity)}</span></div>)}
+          {o.items.map((i) => <div className="item" key={i.product_id}><Photo src={i.image} alt="" /><Link to={`/product/${i.product_id}`}>{i.name}{i.option && `, ${i.option}`} × {i.quantity}</Link><span>{money(i.price * i.quantity)}</span></div>)}
           <hr /><Summary t={o} />
           <p className="hint">{o.status === "delivered" ? "Paid in cash on delivery" : o.status === "cancelled" ? "Nothing to pay" : "To pay in cash on delivery"}</p>
         </div>
@@ -111,6 +110,7 @@ function Order() {
         <div className="actions noprint">
           <button className="btn" onClick={() => { const have = o.items.filter((i) => byId.get(i.product_id)?.stock); if (!have.length) return toast("None of these are in stock", true); have.forEach((i) => add(i.product_id, i.quantity, true, i.option || undefined)); go("/bag"); }}>Order again</button>
           <button className="btn ghost" onClick={() => window.print()}>Print receipt</button>
+          {o.delivery_date && !["delivered", "cancelled"].includes(o.status) && <button className="btn ghost" onClick={() => saveDeliveryEvent(o)}>Add delivery to calendar</button>}
           {o.cancellable && <button className="link danger" onClick={async () => {
             if (!window.confirm("Cancel this order?")) return;
             try { await api(`/orders/${o.number}/cancel`, {}); toast("Order cancelled"); loadProducts(); } catch (e) { toast(e.message, true); }

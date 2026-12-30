@@ -3,6 +3,9 @@ import assert from "node:assert/strict";
 import { handle } from "../server/app.js";
 import { connectPglite, ensureAdmin, migrate } from "../server/db.js";
 import { deliveryDays } from "../server/delivery.js";
+import { localImage } from "../server/options.js";
+import { photo } from "../server/catalogue.js";
+import { deliveryEvent } from "../src/calendar.js";
 
 let db;
 before(async () => {
@@ -202,7 +205,7 @@ test("colours are kept on the bag line and the order, and unknown ones fall back
   assert.equal(res.status, 200);
   const { order } = (await cat("GET", `/orders/${res.data.number}`)).data;
   assert.equal(order.items[0].option, "Beach");
-  assert.equal(order.items[0].image, "/products/sneaker-1.jpg");
+  assert.equal(localImage(order.items[0].image), "/products/sneaker-1.jpg");
   assert.equal(order.delivery_date, days[1].date);
   // Rescheduling: only the owner, only a real window.
   assert.equal((await bob("POST", `/orders/${res.data.number}/delivery`, { date: days[2].date, slot: days[2].slots[0].slot })).status, 401);
@@ -265,17 +268,31 @@ test("stock changes are logged, cannot go negative, and exports are safe to open
   assert.equal((await bob("GET", "/admin/export/inventory")).status, 401);
 });
 
-test("a shop from version 1 gets the new products without losing staff changes", async () => {
+test("a shop from version 1 is upgraded without breaking the earlier site", async () => {
   const old = await migrate(await connectPglite());
-  await old.query("delete from eshop.products where image like '/products/%' and model not in ('watch','sunglasses')");
-  await old.query("update eshop.products set model='headphones' where id=11");
-  await old.query("update eshop.products set model='watch', image='https://example.com/mine.jpg' where id=10");
+  // Put the catalogue back the way version 1 left it: twenty products, old model names, no 3D column values.
+  await old.query("delete from eshop.products where id > 20");
+  await old.query("update eshop.products set view3d=''");
+  await old.query("update eshop.products set model='headphones' where name='Noise-Cancelling Headphones'");
+  await old.query("update eshop.products set image='https://example.com/mine.jpg' where name='Ice Skates'");
+  await old.query("update eshop.products set image=$1 where name='Chronograph Wrist Watch'", [photo("1524592094714-0f0654e20314")]);
   await old.query("update eshop.meta set version=1");
   await migrate(old);
-  const rows = await old.query("select id, model, image from eshop.products order by id");
+  const rows = await old.query("select name, model, view3d, image from eshop.products order by id");
+  const by = (name) => rows.find((r) => r.name === name);
   assert.equal(rows.length, 34);
-  assert.equal(rows.find((r) => r.id === 11).model, "");
-  assert.equal(rows.find((r) => r.id === 10).image, "https://example.com/mine.jpg");
-  assert.equal(rows.find((r) => r.id === 10).model, "");
+  assert.ok(rows.every((r) => r.image.startsWith("https://")));
+  assert.equal(by("Noise-Cancelling Headphones").model, "headphones");
+  assert.ok(rows.slice(20).every((r) => r.model === ""));
+  assert.equal(by("Ice Skates").image, "https://example.com/mine.jpg");
+  assert.equal(by("Chronograph Wrist Watch").view3d, "watch");
+  assert.equal(localImage(by("Chronograph Wrist Watch").image), "/products/watch.jpg");
   await old.close();
+});
+
+test("a booked delivery becomes a calendar file", () => {
+  const file = deliveryEvent({ number: "ES-100001", delivery_date: "2027-01-08", delivery_slot: "12:00 to 15:00", line: "14 Orchard Lane; Block B", city: "Lahore", total: 16738 }, new Date("2026-12-30T08:00:00Z"));
+  assert.match(file, /DTSTART:20270108T120000\r\nDTEND:20270108T150000/);
+  assert.ok(file.includes("LOCATION:14 Orchard Lane\\; Block B\\, Lahore"));
+  assert.match(file, /\$167\.38 ready in cash/);
 });

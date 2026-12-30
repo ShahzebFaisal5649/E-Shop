@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { api, CATEGORIES, money } from "./api.js";
 import { useStore } from "./store.jsx";
-import { Icon, Loading, useReveal } from "./ui.jsx";
+import { Icon, Loading, useReveal, Photo } from "./ui.jsx";
 import Home from "./pages/home.jsx";
 import { Shop, Product, Compare, Wishlist, SharedList } from "./pages/shop.jsx";
 import { Bag, Checkout } from "./pages/checkout.jsx";
@@ -57,7 +57,7 @@ function Palette({ onClose }) {
         <ul>
           {found.map((f, i) => (
             <li key={f.to + f.label}><button className={i === at ? "on" : ""} onClick={() => pick(f)} onMouseEnter={() => setAt(i)}>
-              {f.image ? <img src={f.image} alt="" /> : <Icon name="arrow" />}<span>{f.label}</span><small>{f.side}</small></button></li>
+              {f.image ? <Photo src={f.image} alt="" /> : <Icon name="arrow" />}<span>{f.label}</span><small>{f.side}</small></button></li>
           ))}
         </ul>
       </div>
@@ -127,7 +127,7 @@ export default function App() {
       </header>
       {error && <div className="wrap banner" role="alert">{error} <button className="link" onClick={loadProducts}>Try again</button></div>}
       <main id="main" ref={ref}>
-        <div className="page" key={section}>
+        <div className="page" key={section === "product" ? pathname : section}>
           <Suspense fallback={<Loading />}>
             <Routes>
               <Route path="/" element={<Home />} />

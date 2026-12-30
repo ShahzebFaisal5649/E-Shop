@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { api, CATEGORIES, day, money } from "../api.js";
 import { useStore } from "../store.jsx";
-import { Empty, Field, Form, Grid, Icon, Load, Loading, Price, Rating, Stars, Swatches, useLoad, useTitle } from "../ui.jsx";
+import { Empty, Field, Form, Grid, Icon, Load, Loading, Price, Rating, Stars, Swatches, useLoad, useTitle, Photo, CardSkeletons } from "../ui.jsx";
 import { colourImage, pickColour } from "../../server/options.js";
 
 const ProductViewer = lazy(() => import("../three/scenes.jsx").then((m) => ({ default: m.ProductViewer })));
@@ -27,7 +27,7 @@ export function Shop() {
   const all = products || [];
   const top = Math.max(200, ...all.map((p) => Math.ceil(p.price / 500) * 5));
   const q = params.get("q") || "", cat = CATEGORIES[params.get("cat")] ? params.get("cat") : "all";
-  const max = +params.get("max") || top, rating = +params.get("rating") || 0, sort = params.get("sort") || "", stock = !!params.get("stock");
+  const max = +params.get("max") || top, rating = +params.get("rating") || 0, sort = params.get("sort") || "", stock = !!params.get("stock"), sale = !!params.get("sale"), three = !!params.get("3d");
   // The filters live in the address so a search can be shared or bookmarked.
   const set = (key, value) => setParams((p) => {
     const next = new URLSearchParams(p);
@@ -37,7 +37,13 @@ export function Shop() {
 
   const text = q.trim().toLowerCase();
   let list = all.filter((p) => (!text || `${p.name} ${p.description} ${p.category} ${p.tags}`.toLowerCase().includes(text))
-    && (cat === "all" || p.category === cat) && p.price <= max * 100 && p.rating >= rating && (!stock || p.stock > 0));
+    && (cat === "all" || p.category === cat) && p.price <= max * 100 && p.rating >= rating && (!stock || p.stock > 0) && (!sale || p.original > p.price) && (!three || !!p.model));
+  // Each filter in use, so it can be seen and taken off without opening the panel.
+  const chips = [
+    q && ["q", `"${q}"`], cat !== "all" && ["cat", CATEGORIES[cat]], max < top && ["max", `Up to ${money(max * 100)}`],
+    rating > 0 && ["rating", rating === 5 ? "5 stars" : `${rating} stars and up`],
+    stock && ["stock", "In stock"], sale && ["sale", "On sale"], three && ["3d", "3D view"],
+  ].filter(Boolean);
   if (SORTS[sort]) list = [...list].sort(SORTS[sort]);
 
   return (
@@ -60,6 +66,8 @@ export function Shop() {
               ))}
             </fieldset>
             <label className="check"><input type="checkbox" checked={stock} onChange={(e) => set("stock", e.target.checked ? "1" : "")} /> In stock only</label>
+            <label className="check"><input type="checkbox" checked={sale} onChange={(e) => set("sale", e.target.checked ? "1" : "")} /> On sale</label>
+            <label className="check"><input type="checkbox" checked={three} onChange={(e) => set("3d", e.target.checked ? "1" : "")} /> Has a 3D view</label>
             <button type="button" className="link" onClick={() => setParams({}, { replace: true })}>Reset filters</button>
           </form>
         </aside>
@@ -74,7 +82,10 @@ export function Shop() {
               {["grid", "list"].map((v) => <button key={v} className="pill" aria-pressed={view === v} onClick={() => { setView(v); localStorage.setItem("eshop_view", v); }}>{v === "grid" ? "Grid" : "List"}</button>)}
             </div>
           </div>
-          {!products ? <Loading /> : list.length ? <Grid list={list} view={view} /> : (
+          {chips.length > 0 && <div className="chips" aria-label="Filters in use">
+            {chips.map(([key, label]) => <button key={key} className="chip" onClick={() => set(key, "")} aria-label={`Remove filter ${label}`}>{label}<Icon name="close" /></button>)}
+          </div>}
+          {!products ? <CardSkeletons /> : list.length ? <Grid list={list} view={view} /> : (
             <Empty title="No products match" text="Try a wider price range or a different word."><button className="btn" onClick={() => setParams({}, { replace: true })}>Reset filters</button></Empty>
           )}
         </div>
@@ -208,7 +219,7 @@ export function Product() {
   const related = [...products.filter((x) => x.category === p.category && x.id !== p.id), ...products.filter((x) => x.category !== p.category)].slice(0, 4);
   const seen = recent().filter((i) => i !== p.id).map((i) => byId.get(i)).filter(Boolean).slice(0, 4);
   const colour = pickColour(p.model, chosen);
-  const photo = <img key={colour} src={colourImage(p.image, p.model, colour)} alt={colour ? `${p.name} in ${colour}` : p.name} />;
+  const photo = <Photo key={colour} src={colourImage(p.image, p.model, colour)} alt={colour ? `${p.name} in ${colour}` : p.name} />;
   return (
     <>
       <section className="wrap sec">
@@ -268,7 +279,7 @@ export function Compare() {
       <section className="wrap sec">
         {!products ? <Loading /> : !list.length ? <Empty title="Nothing to compare yet" text='Tick "Compare" on up to three products.' /> : (
           <div className="scroll"><table className="cmp-table"><tbody>
-            {row("Product", (p) => <Link to={`/product/${p.id}`}><img src={p.image} alt="" />{p.name}</Link>)}
+            {row("Product", (p) => <Link to={`/product/${p.id}`}><Photo src={p.image} alt="" />{p.name}</Link>)}
             {row("Price", (p) => mark(p.price === Math.min(...list.map((x) => x.price)), money(p.price)))}
             {row("Rating", (p) => (p.reviews ? mark(p.rating === Math.max(...list.map((x) => x.rating)), `${p.rating} of 5 (${p.reviews})`) : "No reviews yet"))}
             {row("Availability", (p) => (p.stock ? "In stock" : "Out of stock"))}

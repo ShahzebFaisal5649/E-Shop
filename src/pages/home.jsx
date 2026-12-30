@@ -2,19 +2,13 @@ import { lazy, Suspense, useState } from "react";
 import { Link } from "react-router-dom";
 import { CATEGORIES, money } from "../api.js";
 import { useStore } from "../store.jsx";
-import { Grid, Icon, Loading, Price, useTitle } from "../ui.jsx";
+import { StoryTour } from "../story.jsx";
+import { Grid, Icon, Loading, Price, useTitle, Photo, CardSkeletons } from "../ui.jsx";
 import { recent } from "./shop.jsx";
 
 const Showroom = lazy(() => import("../three/scenes.jsx").then((m) => ({ default: m.Showroom })));
-const Journey = lazy(() => import("../three/scenes.jsx").then((m) => ({ default: m.Journey })));
 const COVERS = { electronics: "Rangefinder Film Camera", fashion: "Everyday Knit Sneaker", home: "Leather Lounge Chair", sports: "Field Binoculars", beauty: "Nail Polish Set" };
 const FEATURED = ["loungechair", "sneaker", "camera", "watch", "desklamp", "speaker"];
-const STEPS = [
-  ["placed", "You order", "Check out and pick the day and time. Nothing is paid online."],
-  ["packed", "We pack", "Stock is set aside for you and the parcel is sealed."],
-  ["shipped", "It travels", "Your order page and notifications change as the store updates it."],
-  ["delivered", "You pay", "Hand the courier cash at the door. Returns stay open for 30 days."],
-];
 
 function Hero() {
   const { products, add } = useStore();
@@ -33,14 +27,14 @@ function Hero() {
         <div className="show">
           {featured.length > 0 ? <>
             <Suspense fallback={<div className="canvas stage"><Loading label="Setting up the display" /></div>}>
-              <Showroom items={featured} active={Math.min(active, featured.length - 1)} fallback={<img src={p.image} alt={p.name} />} />
+              <Showroom items={featured} active={Math.min(active, featured.length - 1)} fallback={<Photo src={p.image} alt={p.name} />} />
             </Suspense>
             <div className="ticket" key={p.id}>
               <div><p className="kicker">{CATEGORIES[p.category]}</p><h2><Link to={`/product/${p.id}`}>{p.name}</Link></h2><Price product={p} /></div>
               <button className="btn small" disabled={p.stock < 1} onClick={() => add(p.id)}>{p.stock < 1 ? "Out of stock" : "Add to bag"}</button>
             </div>
             <div className="picker" role="group" aria-label="Choose a product to view">
-              {featured.map((x, i) => <button key={x.id} aria-pressed={i === active} onClick={() => setActive(i)}><img src={x.image} alt="" /><span className="sr">{x.name}</span></button>)}
+              {featured.map((x, i) => <button key={x.id} aria-pressed={i === active} onClick={() => setActive(i)}><Photo src={x.image} alt="" /><span className="sr">{x.name}</span></button>)}
             </div>
           </> : <div className="canvas stage">{!products && <Loading />}</div>}
         </div>
@@ -53,7 +47,6 @@ export default function Home() {
   useTitle("");
   const { products, byId } = useStore();
   const [cat, setCat] = useState("all");
-  const [step, setStep] = useState(0);
   const all = products || [];
   const popular = [...all].filter((p) => cat === "all" || p.category === cat).sort((a, b) => b.sold - a.sold || b.rating - a.rating || !!b.model - !!a.model).slice(0, 8);
   const fresh = [...all].sort((a, b) => (b.badge === "New") - (a.badge === "New") || b.id - a.id).slice(0, 4);
@@ -68,8 +61,8 @@ export default function Home() {
             const list = all.filter((p) => p.category === k), cover = list.find((p) => p.name === COVERS[k]) || list[0];
             return (
               <Link key={k} to={`/shop?cat=${k}`} className="reveal" style={{ "--i": i }}>
-                {cover && <img src={cover.image} alt="" loading="lazy" />}
-                <span>{v}<small>{list.length} {list.length === 1 ? "item" : "items"}{list.length > 0 && ` from ${money(Math.min(...list.map((p) => p.price)))}`}</small></span>
+                {cover && <Photo src={cover.image} alt="" loading="lazy" />}
+                <span>{v}<small>{products ? `${list.length} ${list.length === 1 ? "item" : "items"}` : "\u00a0"}{list.length > 0 && ` from ${money(Math.min(...list.map((p) => p.price)))}`}</small></span>
               </Link>
             );
           })}
@@ -78,22 +71,17 @@ export default function Home() {
       <section className="wrap sec">
         <div className="head"><h2>Shop favourites</h2><Link to="/shop?sort=popular">See the full list</Link></div>
         <div className="pills">{[["all", "Everything"], ...Object.entries(CATEGORIES)].map(([k, v]) => <button key={k} className="pill" aria-pressed={k === cat} onClick={() => setCat(k)}>{v}</button>)}</div>
-        {products ? <Grid list={popular} /> : <Loading />}
+        {products ? <Grid list={popular} /> : <CardSkeletons />}
       </section>
       <section className="route">
         <div className="wrap">
           <h2 className="reveal">From our shelf to your door</h2>
-          <Suspense fallback={<div className="canvas journey" />}><Journey status={STEPS[step][0]} models={["camera", "sneaker"]} /></Suspense>
-          <ol>
-            {STEPS.map(([key, title, text], i) => (
-              <li key={key} className="reveal" style={{ "--i": i }}><button aria-pressed={i === step} onClick={() => setStep(i)}><b>{i + 1}</b><strong>{title}</strong><span>{text}</span></button></li>
-            ))}
-          </ol>
+          <StoryTour />
         </div>
       </section>
       <section className="wrap sec">
         <div className="head"><h2>New in</h2><Link to="/shop?sort=newest">See all new</Link></div>
-        <Grid list={fresh} />
+        {products ? <Grid list={fresh} /> : <CardSkeletons count={4} />}
       </section>
       <section className="wrap sec two about reveal" id="about-us">
         <div>

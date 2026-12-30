@@ -1,3 +1,4 @@
+import { renderUrl } from "./options.js";
 // The opening catalogue, written once into an empty products table. The store admin edits it afterwards.
 // [name, price in cents, previous price, category, badge, unsplash photo, 3D model, stock, tags, description, features]
 const rows = [
@@ -37,7 +38,7 @@ const rows = [
   ["Field Binoculars", 11900, null, "sports", "", "local:binoculars", "binoculars", 8, "binoculars outdoor birdwatching hiking", "Porro prism binoculars with a textured grip for birdwatching and long walks.", "Wide lenses|Textured grip|Centre focus"],
 ];
 
-export const photo = (id) => (id.startsWith("local:") ? `/products/${id.slice(6)}.jpg` : `https://images.unsplash.com/photo-${id}?w=800&h=650&fit=crop&q=75`);
+export const photo = (id) => (id.startsWith("local:") ? renderUrl(`/products/${id.slice(6)}.jpg`) : `https://images.unsplash.com/photo-${id}?w=800&h=650&fit=crop&q=75`);
 
 export const PRODUCTS = rows.map(([name, price, original, category, badge, img, model, stock, tags, description, features]) =>
   ({ name, price, original, category, badge, image: photo(img), model, stock, tags, description, features: features.replaceAll("|", "\n") }));

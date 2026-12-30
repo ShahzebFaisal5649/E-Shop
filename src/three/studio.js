@@ -12,6 +12,8 @@ export function makeRenderer(options = {}) {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  // Asking for shader logs waits for each compile to finish and freezes the page while it does.
+  renderer.debug.checkShaderErrors = false;
   return renderer;
 }
 
@@ -44,7 +46,7 @@ export const MODELS = {
   clock: { size: 2.3, turn: 0 }, ukulele: { size: 3.1, turn: 0 }, desklamp: { size: 3, turn: 0.3 }, vase: { size: 2.6, turn: 0 },
   binoculars: { size: 2.4, turn: 0.6 }, chess: { size: 3.1, turn: 0.5 },
   speaker: { size: 3.1, turn: 0 },
-  plant: { size: 2.9, turn: 0 }, parcel: { size: 2.6, turn: 0.5 }, loungechair: { size: 2.8, turn: 0.5 }, kettle: { size: 2.6, turn: 0.6 },
+  plant: { size: 2.9, turn: 0 }, loungechair: { size: 2.8, turn: 0.5 }, kettle: { size: 2.6, turn: 0.6 },
 };
 export const hasModel = (name) => Object.hasOwn(MODELS, name);
 
@@ -53,7 +55,13 @@ export async function loadModel(name) {
   const gltf = await new GLTFLoader().loadAsync(`/models/${name}.glb`);
   const spec = MODELS[name];
   const root = gltf.scene;
-  root.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  root.traverse((o) => {
+    if (!o.isMesh) return;
+    o.castShadow = o.receiveShadow = true;
+    // True light transmission draws the whole scene twice and builds a second set of shaders,
+    // which stalls the page. Glass is drawn as a clear glossy surface instead.
+    for (const m of [o.material].flat()) if (m.transmission > 0) Object.assign(m, { transmission: 0, transmissionMap: null, transparent: true, opacity: 0.22, depthWrite: false, roughness: Math.min(m.roughness, 0.08) });
+  });
   const inner = new THREE.Group();
   inner.add(root);
   inner.rotation.y = spec.turn;
@@ -141,6 +149,20 @@ export function contactShadow(renderer, scene, { width = 7, height = 3.5, opacit
   };
 }
 
+// A faint shade on the page under the display table, so it rests on something.
+export function softShadow(scene, size, y) {
+  const c = document.createElement("canvas");
+  c.width = c.height = 256;
+  const g = c.getContext("2d");
+  g.shadowColor = "rgba(58,42,32,.34)"; g.shadowBlur = 46; g.shadowOffsetX = 512;
+  g.beginPath(); g.arc(128 - 512, 128, 82, 0, Math.PI * 2); g.fill();
+  const plane = new THREE.Mesh(new THREE.PlaneGeometry(size, size).rotateX(-Math.PI / 2),
+    new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, toneMapped: false }));
+  plane.position.set(0.25, y, 0);
+  scene.add(plane);
+  return plane;
+}
+
 export function disposeTree(root) {
   root.traverse((o) => {
     o.geometry?.dispose();
@@ -188,7 +210,7 @@ export function createStage(el, { fov = 26, onFrame, onResize }) {
   const lit = lightScene(renderer, scene).then((free) => { if (dead) free(); else freeEnv = free; });
 
   return {
-    renderer, scene, camera, canvas, still, wake, lit,
+    renderer, scene, camera, canvas, still, wake, lit, gone: () => dead, onScreen: () => visible,
     // Call once the models are in place.
     start() { ready = true; canvas.classList.add("ready"); fit(); wake(); },
     dispose() {

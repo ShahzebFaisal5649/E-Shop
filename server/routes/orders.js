@@ -59,7 +59,7 @@ export default [
     const id = await db.tx(async (q) => {
       // Locking the bag makes two simultaneous submissions take turns.
       const lines = await q(
-        `select c.quantity, c.option, p.id, p.name, p.image, p.model, p.price, p.stock, p.active from eshop.cart_items c
+        `select c.quantity, c.option, p.id, p.name, p.image, p.view3d as model, p.price, p.stock, p.active from eshop.cart_items c
          join eshop.products p on p.id=c.product_id where c.user_id=$1 and not c.later order by p.id for update of c, p`, [me.id]);
       if (!lines.length) fail(409, "Your bag is empty.");
       for (const l of lines) {

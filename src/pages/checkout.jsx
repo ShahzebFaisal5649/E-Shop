@@ -1,10 +1,9 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { api, COUNTRIES, METHOD, money } from "../api.js";
+import { OrderScene } from "../story.jsx";
 import { useStore } from "../store.jsx";
-import { dayName, Empty, Field, Grid, Loading, SlotPicker, useTitle } from "../ui.jsx";
-
-const Journey = lazy(() => import("../three/scenes.jsx").then((m) => ({ default: m.Journey })));
+import { dayName, Empty, Field, Grid, Loading, SlotPicker, useTitle, Photo } from "../ui.jsx";
 
 const savedCode = () => localStorage.getItem("eshop_coupon") || "";
 
@@ -58,7 +57,7 @@ export function Bag() {
               {quote && <div className="ship"><p>{gap > 0 ? <>Add <b>{money(gap)}</b> more for free standard delivery</> : "Your order ships free by standard delivery"}</p><progress max="5000" value={Math.min(5000, quote.subtotal)} /></div>}
               {list.map(({ id, quantity, option, product: p }) => (
                 <article className="line" key={id}>
-                  <Link to={`/product/${id}`}><img src={p.image} alt="" /></Link>
+                  <Link to={`/product/${id}`}><Photo src={p.image} alt="" /></Link>
                   <div>
                     <h3><Link to={`/product/${id}`}>{p.name}</Link></h3><p>{money(p.price)} each{option && `, ${option}`}</p>
                     {quantity > p.stock && <p className="msg bad">{p.stock ? `Only ${p.stock} left. Lower the quantity.` : "Out of stock. Remove it or save it for later."}</p>}
@@ -86,7 +85,7 @@ export function Bag() {
           <div className="head"><h2>Saved for later</h2></div>
           {saved.map(({ id, quantity, product: p }) => (
             <article className="line later" key={id}>
-              <Link to={`/product/${id}`}><img src={p.image} alt="" /></Link>
+              <Link to={`/product/${id}`}><Photo src={p.image} alt="" /></Link>
               <div><h3><Link to={`/product/${id}`}>{p.name}</Link></h3><p>{money(p.price)}{lines.find((l) => l.id === id).option && `, ${lines.find((l) => l.id === id).option}`}</p></div>
               <div className="actions"><button className="btn small" disabled={!p.stock} onClick={() => setItem(id, Math.min(quantity, p.stock), false)}>Move to bag</button><button className="link danger" onClick={() => setItem(id, 0)}>Remove</button></div>
             </article>
@@ -129,7 +128,7 @@ export function Checkout() {
       <section className="wrap sec done">
         <h1>Order placed</h1>
         <p>Your order number is <b>{placed.number}</b>. Have <b>{money(placed.total)}</b> ready in cash for the courier.{placed.date && <> Delivery is booked for <b>{dayName(placed.date)}, {placed.slot}</b>.</>}</p>
-        <Suspense fallback={null}><Journey status="placed" number={placed.number} models={placed.models} /></Suspense>
+        <OrderScene status="placed" items={placed.images} />
         <div className="actions center"><Link className="btn" to={`/account/orders/${placed.number}`}>Track this order</Link><Link className="btn ghost" to="/shop">Keep shopping</Link></div>
       </section>
     );
@@ -161,7 +160,7 @@ export function Checkout() {
     try {
       const res = await api("/orders", { ...form, method, coupon: quote.coupon, key: key.current, saveAddress: keep, expectedTotal: quote.total, date: slot.date, slot: slot.slot });
       localStorage.removeItem("eshop_coupon");
-      setPlaced({ number: res.number, total: quote.total, ...slot, models: list.map((l) => `${l.product.model}:${l.option}`) });
+      setPlaced({ number: res.number, total: quote.total, ...slot, images: list.map((l) => l.product.image) });
       window.scrollTo(0, 0);
       await Promise.all([loadBag(), loadProducts(), refreshMe()]);
     } catch (e) {

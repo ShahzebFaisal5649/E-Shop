@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate, useParams } from "react-router-dom";
 import { api, CATEGORIES, day, money, STATUS, when } from "../api.js";
 import { useStore } from "../store.jsx";
-import { CountUp, dayName, Empty, Field, Form, Load, Loading, Stars, useLoad, useTitle } from "../ui.jsx";
+import { CountUp, dayName, Empty, Field, Form, Load, Loading, Stars, useLoad, useTitle, Photo } from "../ui.jsx";
 import { MODEL_NAMES } from "../../server/options.js";
 import { Badge, OrderDetail } from "./account.jsx";
 import { NotFound } from "./other.jsx";
@@ -66,7 +66,7 @@ function Inventory() {
         <div className="panel">
           <h2>Stock levels</h2>
           <div className="scroll"><table className="table"><thead><tr><th>Product</th><th>In stock</th><th>Sold or removed, 30 days</th></tr></thead>
-            <tbody>{products.map((p) => <tr key={p.id}><td><Link className="with-img" to={`/admin/products/${p.id}`}><img src={p.image} alt="" />{p.name}</Link></td><td className={p.stock <= 10 ? "low" : ""}>{p.stock}</td><td>{p.out30}</td></tr>)}</tbody></table></div>
+            <tbody>{products.map((p) => <tr key={p.id}><td><Link className="with-img" to={`/admin/products/${p.id}`}><Photo src={p.image} alt="" />{p.name}</Link></td><td className={p.stock <= 10 ? "low" : ""}>{p.stock}</td><td>{p.out30}</td></tr>)}</tbody></table></div>
         </div>
         <div className="panel">
           <h2>Stock history</h2>
@@ -211,7 +211,7 @@ function Products() {
         <input type="search" className="search" value={text} onChange={(e) => setText(e.target.value)} placeholder="Find a product" aria-label="Find a product" />
         <div className="scroll"><table className="table"><thead><tr><th>Product</th><th>Department</th><th>Price</th><th>Stock</th><th>Sold</th><th>Shown</th></tr></thead>
           <tbody>{products.filter((p) => p.name.toLowerCase().includes(text.toLowerCase())).map((p) => (
-            <tr key={p.id}><td><Link className="with-img" to={`/admin/products/${p.id}`}><img src={p.image} alt="" />{p.name}</Link></td><td>{CATEGORIES[p.category]}</td><td>{money(p.price)}</td><td className={p.stock <= 10 ? "low" : ""}>{p.stock}</td><td>{p.sold}</td><td>{p.active ? "Yes" : "Hidden"}</td></tr>
+            <tr key={p.id}><td><Link className="with-img" to={`/admin/products/${p.id}`}><Photo src={p.image} alt="" />{p.name}</Link></td><td>{CATEGORIES[p.category]}</td><td>{money(p.price)}</td><td className={p.stock <= 10 ? "low" : ""}>{p.stock}</td><td>{p.sold}</td><td>{p.active ? "Yes" : "Hidden"}</td></tr>
           ))}</tbody></table></div>
       </>}</Load>
     </>
@@ -245,7 +245,7 @@ function ProductForm({ p }) {
         <label className="check"><input type="checkbox" name="active" defaultChecked={p.active ?? true} /> Show in the shop</label>
         <button className="btn">Save product</button>
       </Form>
-      <div className="preview">{image.startsWith("https://") || image.startsWith("/products/") ? <img src={image} alt="Preview" /> : <p className="muted">The photo appears here.</p>}</div>
+      <div className="preview">{image.startsWith("https://") || image.startsWith("/products/") ? <Photo src={image} alt="Preview" /> : <p className="muted">The photo appears here.</p>}</div>
     </div>
   );
 }

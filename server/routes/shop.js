@@ -13,7 +13,7 @@ export const PRODUCT_SELECT = `
 
 export const publicProduct = (p) => ({
   id: p.id, name: p.name, price: p.price, original: p.original, category: p.category, badge: p.badge, image: p.image,
-  description: p.description, tags: p.tags, features: p.features ? p.features.split("\n") : [], model: p.model, colours: coloursFor(p.model),
+  description: p.description, tags: p.tags, features: p.features ? p.features.split("\n") : [], model: p.view3d, colours: coloursFor(p.view3d),
   stock: p.stock, active: p.active, rating: Number(p.rating || 0), reviews: p.reviews || 0, sold: p.sold || 0, createdAt: p.created_at,
 });
 
@@ -89,7 +89,7 @@ export default [
       await db.query(
         `insert into eshop.cart_items (user_id, product_id, quantity, later, option) values ($1,$2,$3,$4,$5)
          on conflict (user_id, product_id) do update set quantity=excluded.quantity, later=excluded.later, option=excluded.option`,
-        [me.id, id, quantity, !!body.later, pickColour(p.model, body.option ?? had?.option)]);
+        [me.id, id, quantity, !!body.later, pickColour(p.view3d, body.option ?? had?.option)]);
     }
     return { items: await bagRows(db, me.id) };
   }],
@@ -113,12 +113,12 @@ export default [
     for (const item of (Array.isArray(body.items) ? body.items : []).slice(0, 50)) {
       const id = Number(item?.id), quantity = Math.min(20, Math.max(1, Math.round(item?.quantity) || 1));
       if (!Number.isInteger(id)) continue;
-      const [p] = await db.query("select model from eshop.products where id=$1 and active", [id]);
+      const [p] = await db.query("select view3d from eshop.products where id=$1 and active", [id]);
       if (!p) continue;
       await db.query(
         `insert into eshop.cart_items (user_id, product_id, quantity, later, option) values ($1,$2,$3,$4,$5)
          on conflict (user_id, product_id) do nothing`,
-        [me.id, id, quantity, !!item.later, pickColour(p.model, item.option)]);
+        [me.id, id, quantity, !!item.later, pickColour(p.view3d, item.option)]);
     }
     for (const raw of (Array.isArray(body.wishlist) ? body.wishlist : []).slice(0, 100)) {
       if (!Number.isInteger(Number(raw))) continue;
